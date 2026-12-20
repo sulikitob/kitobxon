@@ -1,580 +1,243 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Tasbeh daraxti soyasida. 1-qism 1-bo'lim</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #050505, #121212, #1d1d1d);
-            color: white;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-            min-height: 100vh;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200, initial-scale=0.2, maximum-scale=1.0, user-scalable=yes">
+<title>Tasbeh daraxti soyasida Harper Li</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
 
-        /* ===== Raqam tanlash ekrani ===== */
-        #select-screen {
-            width: 100%; max-width: 700px;
-            display: flex; flex-direction: column; align-items: center;
-            gap: 25px; padding: 20px 0;
-        }
-        #select-screen h1 { font-size: 26px; color: #00ff99; text-align: center; }
-        #select-screen p { color: #999; font-size: 14px; text-align: center; }
-        .number-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
-            gap: 10px;
-            width: 100%;
-            max-height: 60vh;
-            overflow-y: auto;
-            padding: 10px;
-            background: #111;
-            border-radius: 20px;
-            box-shadow: 0 0 25px rgba(0,255,150,0.15);
-        }
-        .number-grid::-webkit-scrollbar { width: 8px; }
-        .number-grid::-webkit-scrollbar-thumb { background: #00ff99; border-radius: 10px; }
-        .num-btn {
-            background: #1b1b1b;
-            border: 2px solid #00ff99;
-            color: #00ff99;
-            border-radius: 12px;
-            padding: 12px 0;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.25s;
-            text-shadow: 0 0 8px rgba(0,255,153,0.6);
-        }
-        .num-btn:hover {
-            background: #00ff99;
-            color: #050505;
-            box-shadow: 0 0 20px rgba(0,255,150,0.8);
-            transform: scale(1.08);
-        }
-        .num-btn.picked {
-            background: #ff9900;
-            border-color: #ff9900;
-            color: #050505;
-            box-shadow: 0 0 20px rgba(255,153,0,0.8);
-        }
-        #range-info { color: #ff9900; font-size: 15px; font-weight: bold; min-height: 22px; }
+    body {
+        font-family: Arial;
+        background: url('https://i.pinimg.com/originals/3a/ac/9e/3aac9eee8ff49b3c44d7800323b74333.jpg?nii=t') no-repeat center center fixed;
+        background-size: cover;
+        margin: 0;
+    }
 
-        /* ===== Funksiya tanlash ekrani ===== */
-        #mode-screen {
-            display: none;
-            width: 100%; max-width: 700px;
-            flex-direction: column; align-items: center;
-            gap: 25px; padding: 20px 0;
-        }
-        .mode-icon-top { display: flex; justify-content: center; }
-        .mode-icon-top img {
-            width: 220px; height: 300px;
-            object-fit: cover; border-radius: 15px;
-        }
-        #mode-screen h1 { font-size: 24px; color: #00ff99; text-align: center; margin: 5px 0; }
-        .mode-wrapper {
-            width: 100%;
-            background: rgba(5, 5, 5, 0.4);
-            border-radius: 20px;
-            padding: 25px;
-        }
-        .mode-grid {
-            width: 100%;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-        }
-        .mode-card {
-            background: rgba(27, 27, 27, 0.85);
-            border-radius: 20px;
-            padding: 30px 15px;
-            text-align: center;
-            transition: 0.4s;
-            color: white;
-            position: relative;
-            overflow: hidden;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            backdrop-filter: blur(3px);
-        }
-        .mode-card::before {
-            content: ""; position: absolute; width: 200%; height: 200%;
-            background: linear-gradient(45deg, transparent, #00ff99, transparent);
-            top: -150%; left: -150%; transform: rotate(25deg); transition: 0.7s;
-        }
-        .mode-card:hover::before { top: 100%; left: 100%; }
-        .mode-card:hover { transform: translateY(-5px) scale(1.02); border-color: #ffd700; box-shadow: 0 0 15px rgba(255,215,0,0.2); }
+    .wrapper {
+        background: #1b1b1b;
+        max-width: 1300px;
+        margin: auto;
+        min-height: 100vh;
+        box-shadow: 0 0 50px rgba(0,0,0,0.8);
+    }
 
-        @media (max-width: 600px) {
-            .mode-grid { grid-template-columns: repeat(2, 1fr); }
-            .mode-icon-top img { width: 85%; max-width: 220px; }
-        }
+    .hero {
+        width: 100%;
+        padding: 40px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        text-align: center;
+    }
 
-        /* ===== Intro (countdown) ekran ===== */
-        #intro-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #050505; display: none; flex-direction: column;
-            justify-content: center; align-items: center; z-index: 5;
-            transition: opacity 0.8s ease;
-        }
-        #stars {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 0; overflow: hidden;
-        }
-        #select-screen, #mode-screen, .quiz-box, #intro-screen .content-box, #intro-screen #countdown {
-            position: relative; z-index: 2;
-        }
-        .star {
-            position: absolute;
-            width: 2px; height: 2px;
-            background: #fff;
-            border-radius: 50%;
-            animation: twinkle 2.5s infinite ease-in-out;
-        }
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.15; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.6); }
-        }
-        .content-box { text-align: center; margin-bottom: 50px; z-index: 1; position: relative; padding: 0 20px; }
-        #countdown {
-            position: absolute; bottom: 50px;
-            font-size: 80px; color: #00ff99; font-weight: bold;
-            animation: pulse 1s infinite;
-            z-index: 1;
-        }
-        @keyframes pulse {
-            0% { transform: scale(0.9); opacity: 0.5; }
-            50% { transform: scale(1); opacity: 1; }
-            100% { transform: scale(0.9); opacity: 0.5; }
-        }
+    .hero img {
+        width: 220px;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 15px;
+    }
 
-        /* Qur'on sarlavhalari uslubidagi tilla naqshinkor to'rtburchak hoshiya */
-        .quran-box {
-            display: block;
-            margin: 25px auto 0 auto;
-            padding: 20px 30px;
-            max-width: 550px;
-            border: 4px double #ffd700;
-            background: rgba(20, 16, 5, 0.6);
-            text-align: center;
-        }
-        .quran-ayat-text { font-size: 18px; line-height: 1.6; color: #f0f0f0; margin-bottom: 15px; display: block; }
-        .quran-meta {
-            display: inline-block;
-            font-size: 15px;
-            font-weight: bold;
-            color: #ffd700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            border-top: 1px solid rgba(255, 215, 0, 0.3);
-            padding-top: 8px;
-            width: 100%;
-        }
+    .floating-text h1 { font-size: 45px; color: white; }
 
-        /* ===== Quiz ekrani ===== */
-        .quiz-box {
-            display: none;
-            width: 100%; max-width: 600px; background: #1b1b1b; padding: 30px;
-            border-radius: 25px; box-shadow: 0 0 35px rgba(0, 255, 150, 0.1);
-            text-align: center; margin-top: 50px;
-        }
-        h2 { color: #00ff99; margin-bottom: 20px; font-size: 22px; }
-        .option {
-            display: block; width: 100%; padding: 15px; margin: 10px 0;
-            background: #2a2a2a; border: 2px solid #333; border-radius: 15px;
-            cursor: pointer; transition: 0.3s; text-align: left;
-        }
-        .option:hover { border-color: #00ff99; }
-        .correct {
-            background: #00ff99 !important; color: black; font-weight: bold;
-            animation: bubbleEffect 0.5s ease-out;
-        }
-        @keyframes bubbleEffect {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.03); }
-            100% { transform: scale(1); }
-        }
-        .wrong { background: #ff4d4d !important; color: white; }
-        .btn-finish {
-            width: 100%; padding: 15px; background: transparent; border: 2px solid #00ff99;
-            color: #00ff99; border-radius: 15px; cursor: pointer; margin-top: 20px;
-            font-weight: bold; transition: 0.3s;
-        }
-        .btn-finish:hover { background: #00ff99; color: black; }
+    .container { padding: 20px; }
+    .section-title { text-align: center; margin-top: 50px; margin-bottom: 25px; font-size: 32px; color: white; }
+    .part-title { color: #fff; letter-spacing: 2px; }
+    .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; margin-bottom: 50px; }
 
-        .closed-input {
-            width: 100%; padding: 15px; margin-top: 10px; border: 2px solid #333;
-            border-radius: 12px; font-size: 17px; outline: none; background: #2a2a2a;
-            color: white;
-        }
-        .closed-input:focus { border-color: #00ff99; }
-        .btn-check {
-            width: 100%; padding: 15px; margin-top: 15px; border: 2px solid #00ff99; border-radius: 15px;
-            background: transparent; color: #00ff99; font-weight: bold; cursor: pointer; font-size: 17px;
-            transition: 0.3s;
-        }
-        .btn-check:hover { background: #00ff99; color: black; }
-        #closed-result { margin-top: 15px; font-size: 18px; min-height: 30px; text-align: center; }
-    </style>
+    .card {
+        background: #1b1b1b; border-radius: 25px; padding: 30px 20px; text-align: center;
+        transition: 0.4s; text-decoration: none; color: white; position: relative; overflow: hidden;
+        display: flex; flex-direction: column; align-items: center; gap: 10px;
+        cursor: pointer;
+    }
+
+    .card:active {
+        animation: electric-shake 0.2s infinite;
+        border: 1px solid #00ff99;
+    }
+
+    /* Neonlar */
+    .card-green { box-shadow: 0 0 20px rgba(0,255,150,0.1); }
+    .card-green::before { content: ""; position: absolute; width: 200%; height: 200%; background: linear-gradient(45deg, transparent, #00ff99, transparent); top: -150%; left: -150%; transform: rotate(25deg); transition: 0.7s; }
+    .card-green:hover::before { top: 100%; left: 100%; }
+    .card-green:hover { transform: translateY(-12px) scale(1.03); box-shadow: 0 0 35px rgba(0,255,150,0.5); }
+
+    .card-red { box-shadow: 0 0 20px rgba(255,50,50,0.1); }
+    .card-red::before { content: ""; position: absolute; width: 200%; height: 200%; background: linear-gradient(45deg, transparent, #ff3232, transparent); top: -150%; left: -150%; transform: rotate(25deg); transition: 0.7s; }
+    .card-red:hover::before { top: 100%; left: 100%; }
+    .card-red:hover { transform: translateY(-12px) scale(1.03); box-shadow: 0 0 35px rgba(255,50,50,0.5); }
+
+    .card-blue { box-shadow: 0 0 20px rgba(0,150,255,0.1); }
+    .card-blue::before { content: ""; position: absolute; width: 200%; height: 200%; background: linear-gradient(45deg, transparent, #00aaff, transparent); top: -150%; left: -150%; transform: rotate(25deg); transition: 0.7s; }
+    .card-blue:hover::before { top: 100%; left: 100%; }
+    .card-blue:hover { transform: translateY(-12px) scale(1.03); box-shadow: 0 0 35px rgba(0,150,255,0.5); }
+
+    /* Tilla rangli karta */
+    .card-gold { box-shadow: 0 0 20px rgba(255,204,0,0.15); border: 1px solid #ffcc00; }
+    .card-gold::before { content: ""; position: absolute; width: 200%; height: 200%; background: linear-gradient(45deg, transparent, #ffcc00, transparent); top: -150%; left: -150%; transform: rotate(25deg); transition: 0.7s; }
+    .card-gold:hover::before { top: 100%; left: 100%; }
+    .card-gold:hover { transform: translateY(-12px) scale(1.03); box-shadow: 0 0 45px rgba(255,204,0,0.6); }
+    .card-gold h2 { color: #ffcc00 !important; }
+
+    .card h2 { position: relative; z-index: 2; font-size: 20px; color: white !important; }
+    .icon { position: relative; z-index: 2; font-size: 35px; margin-bottom: 5px; }
+
+    .footer { text-align: center; padding: 30px; color: #999; }
+
+    @media (max-width: 1000px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } .floating-text h1 { font-size: 24px; } }
+
+    .premium { position: relative; }
+    .premium::after {
+        content: "⭐";
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        font-size: 20px;
+        color: #b388ff;
+        text-shadow: 0 0 10px #b388ff, 0 0 20px #7c4dff;
+        z-index: 3;
+    }
+
+    /* Oltin bo'lim sarlavhasi */
+    .gold-section-title {
+        color: #ffcc00 !important;
+        text-shadow: 0 0 12px rgba(255,204,0,0.7);
+    }
+
+    .sparkle-star {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: #fff8d6;
+        border-radius: 50%;
+        box-shadow: 0 0 6px 2px #ffcc00;
+        pointer-events: none;
+        z-index: 1;
+        animation-name: twinkle;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+    }
+
+    @keyframes twinkle {
+        0%, 100% { opacity: 0; transform: scale(0.4); }
+        50% { opacity: 1; transform: scale(1.3); }
+    }
+</style>
 </head>
 <body>
 
-<div id="stars"></div>
-
-<div id="select-screen">
-    <h1>🌙 Tasbeh daraxti soyasida. 1-qism 1-bo'lim</h1>
-    <p>Savollar sonini belgilang</p>
-    <div id="range-info">Boshlang'ich raqamni tanlang</div>
-    <div class="number-grid" id="numberGrid"></div>
-</div>
-
-<div id="mode-screen">
-    <div class="mode-icon-top">
-        <img src="tasbeh.jpg" alt="Tasbeh daraxti soyasida">
+<div class="wrapper">
+    <div class="hero">
+        <img src="tasbeh.jpg" alt="Tasbeh daraxti soyasida Harper Li">
+        <div class="floating-text"><h1>📚 Tasbeh daraxti soyasida — Harper Li</h1></div>
     </div>
-    <h1>Qaysi funksiyani xohlaysiz?</h1>
-    <div class="mode-wrapper">
-        <div class="mode-grid">
-            <div class="mode-card" onclick="chooseMode('quiz')">Quiz testlar</div>
-            <div class="mode-card" onclick="chooseMode('quiz-aralash')">Quiz aralash</div>
-            <div class="mode-card" onclick="chooseMode('yopiq')">Yopiq savol-javob</div>
-            <div class="mode-card" onclick="chooseMode('yopiq-aralash')">Yopiq savol-javob aralash</div>
+
+    <div class="container">
+
+        <!-- BIRINCHI QISM — 3 bob -->
+        <h2 class="section-title part-title">BIRINCHI QISM</h2>
+        <div class="menu-grid">
+            <a href="Tasbeh 1-qism 1-bob.html" target="_blank" class="card card-green"><h2>I-Qism<br>I-Bob</h2></a>
+            <a href="Tasbeh 1-qism 2-bob.html" target="_blank" class="card card-green"><h2>I-Qism<br>II-Bob</h2></a>
+            <a href="Tasbeh 1-qism 3-bob.html" target="_blank" class="card card-green"><h2>I-Qism<br>III-Bob</h2></a>
+        </div>
+
+        <!-- IKKINCHI QISM — 2 bob -->
+        <h2 class="section-title part-title">IKKINCHI QISM</h2>
+        <div class="menu-grid">
+            <a href="Tasbeh 2-qism 1-bob.html" target="_blank" class="card card-green"><h2>II-Qism<br>I-Bob</h2></a>
+            <a href="Tasbeh 2-qism 2-bob.html" target="_blank" class="card card-green"><h2>II-Qism<br>II-Bob</h2></a>
+        </div>
+
+        <!-- UCHINCHI QISM — 5 bob -->
+        <h2 class="section-title part-title">UCHINCHI QISM</h2>
+        <div class="menu-grid">
+            <a href="Tasbeh 3-qism 1-bob.html" target="_blank" class="card card-green"><h2>III-Qism<br>I-Bob</h2></a>
+            <a href="Tasbeh 3-qism 2-bob.html" target="_blank" class="card card-green"><h2>III-Qism<br>II-Bob</h2></a>
+            <a href="Tasbeh 3-qism 3-bob.html" target="_blank" class="card card-green"><h2>III-Qism<br>III-Bob</h2></a>
+            <a href="Tasbeh 3-qism 4-bob.html" target="_blank" class="card card-green"><h2>III-Qism<br>IV-Bob</h2></a>
+            <a href="Tasbeh 3-qism 5-bob.html" target="_blank" class="card card-green"><h2>III-Qism<br>V-Bob</h2></a>
+        </div>
+
+        <!-- TO'RTINCHI QISM — 2 bob -->
+        <h2 class="section-title part-title">TO'RTINCHI QISM</h2>
+        <div class="menu-grid">
+            <a href="Tasbeh 4-qism 1-bob.html" target="_blank" class="card card-green"><h2>IV-Qism<br>I-Bob</h2></a>
+            <a href="Tasbeh 4-qism 2-bob.html" target="_blank" class="card card-green"><h2>IV-Qism<br>II-Bob</h2></a>
+        </div>
+
+        <!-- BESHINCHI QISM — 5 bob -->
+        <h2 class="section-title part-title">BESHINCHI QISM</h2>
+        <div class="menu-grid">
+            <a href="Tasbeh 5-qism 1-bob.html" target="_blank" class="card card-green"><h2>V-Qism<br>I-Bob</h2></a>
+            <a href="Tasbeh 5-qism 2-bob.html" target="_blank" class="card card-green"><h2>V-Qism<br>II-Bob</h2></a>
+            <a href="Tasbeh 5-qism 3-bob.html" target="_blank" class="card card-green"><h2>V-Qism<br>III-Bob</h2></a>
+            <a href="Tasbeh 5-qism 4-bob.html" target="_blank" class="card card-green"><h2>V-Qism<br>IV-Bob</h2></a>
+            <a href="Tasbeh 5-qism 5-bob.html" target="_blank" class="card card-green"><h2>V-Qism<br>V-Bob</h2></a>
+        </div>
+
+        <!-- OLTINCHI QISM — 2 bob -->
+        <h2 class="section-title part-title">OLTINCHI QISM</h2>
+        <div class="menu-grid">
+            <a href="Tasbeh 6-qism 1-bob.html" target="_blank" class="card card-green"><h2>VI-Qism<br>I-Bob</h2></a>
+            <a href="Tasbeh 6-qism 2-bob.html" target="_blank" class="card card-green"><h2>VI-Qism<br>II-Bob</h2></a>
+        </div>
+
+        <div class="menu-grid">
+            <a href="Tasbeh Umumiy quiz test va yopiq savol-javoblar pr.html" target="_blank" class="card card-red premium"><span class="icon">📝</span><h2>Umumiy quiz testlar</h2></a>
+        </div>
+
+        <h2 class="section-title">Kategoriyalar</h2>
+        <div class="menu-grid">
+            <a href="Tasbeh shaxs ismlari.html" target="_blank" class="card card-blue premium"><span class="icon">👤</span><h2>Shaxs nomlari</h2></a>
+            <a href="Tasbeh Shaxs ta'riflari.html" target="_blank" class="card card-blue premium"><span class="icon">📝</span><h2>Shaxslar ta'rifi</h2></a>
+            <a href="Tasbeh Shaxs yoshlari.html" target="_blank" class="card card-blue premium"><span class="icon">🎂</span><h2>Shaxs yoshlari</h2></a>
+            <a href="Tasbeh Shaxslarning yashash manzillari.html" target="_blank" class="card card-blue premium"><span class="icon">🏠</span><h2>Shaxslar yashash manzillari</h2></a>
+            <a href="Tasbeh shaxslar kasblari va ishi.html" target="_blank" class="card card-blue premium"><span class="icon">💼</span><h2>Shaxslar kasblari</h2></a>
+            <a href="Tasbeh Shaxslarning mashinalari.html" target="_blank" class="card card-blue premium"><span class="icon">🚗</span><h2>Shaxslarga tegishli mashinalar</h2></a>
+            <a href="Tasbeh joy nomlari.html" target="_blank" class="card card-blue premium"><span class="icon">📍</span><h2>Joy nomlari</h2></a>
+            <a href="Tasbeh joylar ta'riflari.html" target="_blank" class="card card-blue premium"><span class="icon">🌍</span><h2>Joylar ta'rifi</h2></a>
+            <a href="Tasbeh sonlar va raqamlar.html" target="_blank" class="card card-blue premium"><span class="icon">🔢</span><h2>Sonlar va raqamlar</h2></a>
+        </div>
+
+        <!-- OLTIN BO'LIM -->
+        <h2 class="section-title gold-section-title">✨ Maxsus bo'lim ✨</h2>
+        <div class="menu-grid">
+            <a href="quiz.html" target="_blank" class="card card-gold premium"><span class="icon">⭐</span><h2>Taqriz</h2></a>
+            <a href="Tasbeh mundarija va savollar statistikasi.html" target="_blank" class="card card-gold premium"><span class="icon">📖</span><h2>Mundarija va savollar soni</h2></a>
+            <a href="Tasbeh barcha ma'lumotlar.html" target="_blank" class="card card-gold premium"><span class="icon">🏆</span><h2>Barcha ma'lumotlar</h2></a>
+            <a href="quiz.html" target="_blank" class="card card-gold premium"><span class="icon">🎁</span><h2>Maxsus</h2></a>
         </div>
     </div>
+
+    <div class="footer">zuhos.uz ©</div>
 </div>
 
-<div id="intro-screen">
-    <div class="content-box">
-        <h1 style="color:#00ff99; font-size: 32px;">Tasbeh daraxti soyasida. 1-qism 1-bo'lim</h1>
-        <div id="random-ayat"></div>
-    </div>
-    <div id="countdown">3</div>
-</div>
-
-<div class="quiz-box" id="quiz">
-    <h2 id="question">Yuklanmoqda...</h2>
-    <div id="options"></div>
-    <button class="btn-finish" onclick="finishQuiz()">Testni yakunlash</button>
-</div>
+<!-- Login nazorati: ⭐ kartalar darhol, bob kartalari 1 marta bepul -->
+<script type="module" src="auth-gate.js"></script>
 
 <script>
-const quizData = [
-    { q: "Qayerdan o'tgach, u poyezd restorani derazasidan zavq bilan uzoq tikilib ketdi?", correct: "Atlantadan" },
-    { q: "Nonushtaga berilgan qahvasini ho'plab turib qayerning so'nggi tepaliklari ko'zdan yo'qolib, qizg'ish zamin ko'rina boshladi?", correct: "Jorjiyaning" },
-    { q: "Jin Luiza Finch har doim uyiga nimada qaytar edi?", correct: "samolyotda" },
-    { q: "Ammo bu gal beshinchi yillik ta'tilida u Nyu-Yorkdan Meykomb stansiyasiga qadar nimada qaytishga qaror qilgandi?", correct: "poyezdda" },
-    { q: "Uyga samolyotda qaytishi – otasi sahar uchda uyg'onib, yuz milcha yo'l bosib qizini kutib olgani qayerga kelishi kerak degani?", correct: "Mobilga" },
-    { q: "Attikus necha yoshli qariya?", correct: "yetmish ikki" },
-    { q: "Luiza Finch kupe devoridagi boshqa ogohlantirishga itoat qilib qayer ortda qolmaguncha yotog'idan nari jilmadi?", correct: "Kollej Park" },
-    { q: "Yo'lovchi poyezd janub tomonga yo'nalgan poyezdning nomi nima?", correct: "Crescent Limited" },
-    { q: "Crescent Limited yo'lovchi poyezdi Chattahuchi orqali qayer tomonga pishqirib yo'l oldi?", correct: "Alabama" },
-    { q: "Qaysi daryo – keng, tinch va loyqa daryo?", correct: "Chattahuchi" },
-    { q: "Vodiylardan suzib mardona she'rining muallifi kim?", correct: "Sidney Lane" },
-    { q: "Luiza Finch mazkur she'r muallifi kim va o'zining ancha oldin qazo qilgan, adabiy dovrug'i Qora kamardan to La Batrego qo'ltig'igacha taralgan amakivachchasi Joshua Singlton Sent Kleyr o'rtasida allaqanday o'xshashlik borligi haqida o'ylar ekan, kim haqida o'ylaydi?", correct: "Sidney Lane" },
-    { q: "O'zining ancha oldin qazo qilgan, adabiy dovrug'i Qora kamardan to La Batrego qo'ltig'igacha taralgan amakivachchasi kim edi?", correct: "Joshua Singlton Sent Kleyr" },
-    { q: "Jin Luizaning ammasi kimni go'yoki oilaning eng namunali a'zosi qilib ko'rsatar, zarracha tanqidniyam u tomon yo'latmasdi: u – ideal ko'rinishdagi erkak, u – shoir, u – ayni ijodi gullagan davrda bevaqt o'lim topgan noyob iste'dod egasi?", correct: "Joshuani" },
-    { q: "Jin Luiza amakivachchasi oilaning faxriday ardoqlanganini yaxshi eslaydi. Qolaversa, oilaviy suratlar ham u bilan to'kis edi – Joshua xuddi qaysi paxmoq shoirga o'xshab ketardi?", correct: "Eljernon Suinbern" },
-    { q: "Universitetda kim judayam tirishib o'qir, ko'pincha fikrlash bilan mashg'ul bo'lardi; shunday qilib, u o'n to'qqizinchi asr romanlarida o'z obraziga duch keldi?", correct: "amakivachchasi Joshua" },
-    { q: "Kalta yopinchiq va tizzagacha keladigan etik kiyib yurgan, o'tmishdagi mehnatkashlarga xos o'zi yaratgan imijli kim edi?", correct: "Joshua" },
-    { q: "Joshua rahbariyatdan darg'azab bo'lib bir necha bor kimga o'q uzgandi?", correct: "universitet rektoriga" },
-    { q: "Aytishicha, kim axlatxonada ishlashdan boshqasiga yaramasdi?", correct: "rektor" },
-    { q: "Gapi to'g'rilikka to'g'ri-ku-ya, biroq nima xavfli qurol bilan hujum qilishni oqlash uchun sabab bo'lolmasdi?", correct: "rektorning kaltafahmligi" },
-    { q: "Ancha-muncha pul sarf qilinganidan keyin amakivachchasi Joshua aqldan ozgan deb topilib, axloq tuzatish muassasasidan qayerga ko'chirildi va umrining oxirgi kunlarigacha o'sha yerda qolib ketdi?", correct: "tibbiy muassasaga" },
-    { q: "Aytishlariga qaraganda, u hammaga yaxshi munosabatda bo'lar, lekin bordi-yu kimdir uning yonida o'sha kimning nomini tilga oladigan bo'lsa, yuz ifodasi darrov o'zgarar... kimning nomini tilga olganda?", correct: "rektorning" },
-    { q: "Osoyishta kunlarda Joshua qadimgi qayer adabiyoti mutolaasi bilan mashg'ul bo'lardi?", correct: "yunon" },
-    { q: "Osoyishta kunlarda Joshua qadimgi yunon adabiyoti mutolaasi bilan mashg'ul bo'lardi, natijada undan mo'jazgina, qayerdagi xususiy bosmaxonalardan birida o'z hisobidan chiqartirilgan she'rlar kitobi meros bo'lib qoldi?", correct: "Taskalusadagi" },
-    { q: "Uning otasi singlisining qaysi sulolasining istalgan vakili boshqalardan bir bosh ustunligi haqidagi va'zxonliklarini to'xtatishning hadisini olgandi?", correct: "Finch" },
-    { q: "Jin Luiza ba'zida kimning ko'zlarida kufrona yiltirashni aniqlaganday bo'lar yoki bu shunchaki otasining ko'zoynagiga urilayotgan yorug'lik aksimidi, tag'in xudo biladi?", correct: "Attikus Finchning" },
-    { q: "Qayerdagi stansiya Alabamaga qarab burilishda joylashgan?", correct: "Montgomeridagi" },
-    { q: "Nimadir yetishmayotgandek edi go'yo nazdida. Haddan ziyod qizib ketgan gupchakning hidi – mana nima kamlik qilayotgandi! ... Bunday narsalar hozir nima bilan harakatlanadigan bo'lib ketgan?", correct: "moy" },
-    { q: "Bu stansiyaga qancha yillardan buyon qadam qo'ymagan?", correct: "yigirma yillardan" },
-    { q: "Ketma-ketlikni to'ldiring: Grinvill – Evergrin – nima stansiyasi?", correct: "Meykomb" },
-    { q: "Jin Luiza kimga Meykombga yetganlarida uni tushirib yuborish esidan chiqmasligini oldindan tayinlab qo'ydi?", correct: "konduktorga" },
-    { q: "Ha, poyezdlar o'zgardi, biroq kimlar hamon o'sha-o'sha?", correct: "konduktorlar" },
-    { q: "Qayerdan Sinsinatigacha har bir konduktorning xatti-harakatini oldindan aytib bera oladigan Attikus Jin Luiza kelib tushadigan nuqtadan besh-olti qadam narida kutib turardi?", correct: "Nyu-Orleandan" },
-    { q: "Nihoyat qiz uyida, Meykomb okrugida edi. Okrug uzunasiga necha mil?", correct: "yetmish" },
-    { q: "Okrug uzunasiga yetmish mil, eniga esa qancha mil atrofidagi hududni qamrab olgan, tevaragi turli kichik shaharchalar bilan o'ralgan cho'l bo'lib, ulardan eng kattasi Meykombning o'zi, ya'ni okrug markazi edi?", correct: "o'ttiz" },
-    { q: "Yaqin yillargacha bu yer mamlakatning qolgan qismidan shunchalik uzilib qolgandiki, aholining ko'pgina qismi so'nggi qancha yil ichida janubda qanday o'zgarishlar sodir bo'layotganidan bexabar holda haligacha respublikachilarga ovoz berishda davom etib kelayotgandi?", correct: "to'qson yil" },
-    { q: "Hatto bu yerga hech qanday poyezd ham kelmasdi, Meykomb stansiyasi degan ramziy nom esa bundan yigirma chaqirim naridagi qaysi okrugda faqatgina rasmiyatchilik yuzasidan mavjud edi?", correct: "Abbott" },
-    { q: "Okrug va shaharga Muskogi qabilasi hindulariga qarshi kechgan Krik jangida o'zining haddan ortiq o'zboshimchaligi va hislarini jilovlay olmasligi bilan safdoshlarini vahima va sarosimaga solib qo'ygan polkovnik kimning nomi berilgan edi?", correct: "Meyson Meykomb" },
-    { q: "U jang olib borgan hududlar shimolda tepaliklar bilan o'ralgan, janubda esa nimadan iborat edi?", correct: "tekislikdan" },
-    { q: "Hindular qayerda jang qilishni xushlamasligiga ishongan polkovnik Meykomb hududning shimoliy qismlarini izg'ib chiqqandi?", correct: "tekislikda" },
-    { q: "Keyinchalik polkovnik Meykomb urush vaqtidagi xizmatlari nazardan chetda qolib ketmasligi uchun hozirgi qayerga qarab yo'l oldi?", correct: "Mobilga" },
-    { q: "U hamyonidan qancha dollar pul chiqardi va konduktorga berdi?", correct: "ikki" },
-    { q: "Uni hatto sud zali ostonasida ham cho'lpillatib o'pish huquqiga ega bu yigit uning butun umrlik do'sti, akasining o'rtog'i, agar cho'lpillatib o'pishda davom etaveradigan bo'lsa, ehtimolki, bo'lg'usi eri kim edi?", correct: "Genri Klinton" },
-    { q: "Qaysi e'tiqod Jin Luizaning ichki instinktiv haqiqatlaridan biri edi?", correct: "Kimni xohlasang sev, lekin faqatgina o'zingga mos kishi bilan oila qur!" },
-    { q: "Kim ham unga mos yigit, ammo negadir faqat unga kelganida qiz ichki haqiqatiga jiddiy yondashmasdi?", correct: "Genri Klinton" },
-    { q: "U hozir barmoqlarini mana shundan ziyod bukolmaydi. Shunday paytlarda ... poyabzali iplarini bog'lab, ko'ylagi tugmalarini qadab qo'yishiga to'g'ri kelyapti. Bu kim?", correct: "Aleksandra" },
-    { q: "Otang har kuni qariyb necha grammdan aspirin qabul qiladi?", correct: "besh" },
-    { q: "Agar siz kimdan o'zini qanday his qilayotganini so'rasangiz, boricha javob berar, zinhor nolimasdi... o'zini qanday his qilayotganiga qiziqsangiz, kimdan so'rash kifoya edi?", correct: "Attikusga" },
-    { q: "Sizga nima bo'ldi? – deb so'ragandi o'shanda Genri. – Attikus qaysi kasallikning nomini aytadi?", correct: "Revmatoid artrit" },
-    { q: "Genri o'shanda undan qancha paytdan buyon bu dard bilan kurashayotganini so'ragan va Attikus: \"qancha\", – deb javob bergandi?", correct: "Olti oydan buyon" },
-    { q: "Bordi-yu qizimga aytadigan bo'lsang, menga g'amxo'rlik qilish uchun hamma ishini tashlab keladi. Buning yagona davosi – nima deb javob beradi Attikus?", correct: "kasallikka taslim bo'lmaslik" },
-    { q: "Kim mashinani yaxshi haydasa-da, har qanday mexanikani boshqarishni yomon ko'rardi; yig'ma o'rindiqlarni ochib-yopish uning g'azabini qo'zitardi, u umri davomida velosiped haydash yoki yozuv mashinasidan foydalanishni ham o'rganmagan?", correct: "Jin Luizaning" },
-    { q: "Jin Luiza Finchning sevimli o'yini nima bo'lib, sababi, bu tayoq, to'pcha va ruhiy holatdan iborat oddiygina o'yin edi?", correct: "golf" },
-    { q: "U Genrining avtomobilni osongina boshqara olish mahoratiga hasad bilan tikildi. Mashinalar uning xizmatkorlari deb o'yladi u. Keyin esa so'radi: – Rul avtomat boshqaruvlimi qanday?", correct: "Rul gidravlikmi?" },
-    { q: "Lekin mashinaning hamma yeri birdaniga buzilib qolmaydi-da. – Qayerdan bilasan? – Ishonch degani shu-da. Bu yoqqa kel-chi. Qaysi kompaniyaga bo'lgan ishonch?", correct: "General Motors" },
-    { q: "O'ng ko'zining ostida pushti chandiq bo'lib, burnining bir burchagiga tegib, to'g'ri labiga qarab borgandi. Lablari ortida olti dona yasama tishlari bo'lib... Urushdan orttirib kelgani shu edi uning. Kimning?", correct: "Henk" },
-    { q: "Bomba yog'diradigan... va shunga o'xshash ajal qurollari bor paytda, katta ehtimol bilan Genri nemislarga hatto tupursa tupugi yetadigan darajada ham yaqin kelolmagan bo'lsa kerak. Qanday qurol?", correct: "B-17" },
-    { q: "Biz qayerda yerosti bunkerida yashaganmiz. Ichkilikdan ko'pi yo'q edi, keyin esa urush boshlandi...", correct: "Berlinda" },
-    { q: "Kim doktor Shveytzerga o'xshashni va o'ttiz yoshgacha davr-u davron surishni xohlaydi?", correct: "Jin Luiza" },
-    { q: "Meykombiklarning aytishiga qaraganda, kimdan yaxshiroq yigit yo'q edi. Jin Luiza ham bu fikrni ma'qullardi?", correct: "Genri Klintondan" },
-    { q: "Genri qayerdan edi?", correct: "okrugning janubiy" },
-    { q: "Kim tug'ilishidan ko'p o'tmay otasi onasini tashlab ketgan va sho'rlik ona farzandini Meykombdagi o'rta maktabda o'qitish uchun chorrahadagi kichkinagina do'konchasida erta-yu kech ishlashiga to'g'ri kelgandi?", correct: "Genri" },
-    { q: "Genri necha yoshligidayoq Finchlar oilasi yashaydigan uyning ro'parasiga ko'chib o'tdi va shuning o'ziyoq uni yuqori pog'onaga ko'tardi?", correct: "o'n ikki" },
-    { q: "Endi u oshpazlar, bog'bonlar va ota-onalar nazoratidan yiroq, o'ziga xon, ko'lankasi maydon bo'lib olgandi. Kim?", correct: "Genri" },
-    { q: "Qolaversa, Genri qizdan necha yosh katta edi – bu yoshda o'zaro farq bittada ko'zga tashlanadi?", correct: "to'rt yosh" },
-    { q: "Necha yoshga yetganida onasi vafot etdi va uni hech vaqosiz qoldirib ketdi Genrini?", correct: "O'n to'rt" },
-    { q: "Attikus Finch Genrini maktabdan keyin qaysi do'koniga sotuvchilikka joylashtirib qo'ydi?", correct: "Jitney Jungle" },
-    { q: "Genri maktabni tugatib, qayerga ketdi?", correct: "armiyaga" },
-    { q: "Genri maktabni tugatib, armiyaga ketdi, urushdan keyin esa universitetga kirib, qaysi fan bo'yicha tahsil oldi?", correct: "huquq" },
-    { q: "O'sha paytlar Jin Luizaning kimi to'satdan o'lik holda topildi va bu dahshatli voqeaning asorati sal tarqay boshlagach, o'z ishini o'g'liga qoldirishni orzu qilib yurgan Attikus biror yosh yigitchani qidira boshladi?", correct: "akasi" },
-    { q: "Tabiiyki, u Genrini o'z qanotiga oldi va ko'p o'tmay Genri uning o'ng qo'li, o'ng oyog'iga aylanib qoldi. Kim?", correct: "Attikus" },
-    { q: "Genri Attikus Finchni doim hurmat qilib kelgan, endi esa mehri yanada oshib, uni o'z otasiday ko'ra boshladi. Lekin Jin Luizani kimiday ko'rolmadi?", correct: "singlisiday" },
-    { q: "Shunday qilib, qiz har yili qancha haftalik ta'tilida uyga qaytgan paytlari ikkovi uchrashib yurishni boshlashdi?", correct: "ikki" },
-    { q: "Jin Luiza haliyam o'zini necha yoshli yigitchalarday tutadigan, ayollarga xos zeb-ziynatlardan umuman voz kechgan bo'lsa-da, Genri unda ayollik latofatiga xos nimanidir topdi va sevib qoldi?", correct: "o'n uch" },
-    { q: "Sizni deya xuddi Eski Ahdodagi Isroilday qancha yil davomida universitet uzumzorlarida hamda otangizning yaylovlarida xizmat qildim...", correct: "yetti yil" },
-    { q: "Bundan tashqari, – dedi qiz, – u Isroil emas, kim edi?", correct: "Yoqub" },
-    { q: "Mana, necha ammangga jin ham urgani yo'q, hammadan yaxshi yuribdi.", correct: "ammangga" },
-    { q: "Aslida, kimni g'azablantirish kerak, shunda u o'z-o'zidan jimib qoladi, qizning ham qulog'i tinchiydi?", correct: "Genri" },
-    { q: "Nima – bu dunyodagi yagona aniq tuyg'u?", correct: "Sevgi" },
-    { q: "Kim shunday odamlar toifasidan ediki, shundoqqina qarshisidagi oson yo'lni tashlab, qiyin yo'lga o'zini urardi?", correct: "Jin Luiza" },
-    { q: "Genri unga termildi va: – Oramizda eng g'alatisi o'zingsan. Ichingda borini yashirolmaysan, – dedi. Genri bu gapni kimga aytdi?", correct: "Jin Luiza Finch" }
-];
-
-const ayats = [
-    { text: "Robbing seni tark qilmadi va g'azab ham qilmadi.", meta: "Zuho 93:3" },
-    { text: "Albatta bir qiyinchilik bilan osonchilik bordir.", meta: "Sharh 94:5" },
-    { text: "Yaratgan Robbing nomi bilan o'qi!", meta: "Alaq 96:1" },
-    { text: "O'qi, Robbing karamlilar karamlisidir.", meta: "Alaq 96:3" },
-    { text: "Va tezda Robbing senga ato qilur va sen rozi bo'lursan.", meta: "Zuho 93:5" },
-    { text: "Ammo kimki ato bersa va taqvo qilsa, va yaxshiliklarni tasdiq qilsa, bas, Biz uni osonga muyassar etamiz.", meta: "Layl 92:5-7" },
-    { text: "Albatta hidoyatga boshlash Bizning zimmamizdadir.", meta: "Layl 92:12" },
-    { text: "Va albatta tezda rozi bo'ladir.", meta: "Layl 92:21" },
-    { text: "Seni oson yo'lga muyassar etamiz.", meta: "A'lo 87:8" },
-    { text: "Bas, kim xohlasa Parvardigori tomon qaytadigan yo'lni tutar.", meta: "Naba 78:39" },
-    { text: "Albatta Biz senga ochiq g'alaba berdik.", meta: "Fath 48:1" }
-];
-
-let activeQuiz = [];
-let currentQ = 0, score = 0, answered = 0;
-let quizMode = 'quiz';
-let rangeStart = null;
-
-function shuffle(array) {
-    return array.sort(() => Math.random() - 0.5);
-}
-
-// Har savol uchun noto'g'ri variantlar boshqa savollarning to'g'ri javoblaridan olinadi
-function getWrongs(correct) {
-    const pool = [...new Set(quizData.map(d => d.correct))].filter(c => c !== correct);
-    return shuffle(pool).slice(0, 3);
-}
-
-function buildStars() {
-    const container = document.getElementById('stars');
-    container.innerHTML = '';
-    for (let i = 0; i < 100; i++) {
-        const s = document.createElement('div');
-        s.className = 'star';
-        s.style.left = Math.random() * 100 + '%';
-        s.style.top = Math.random() * 100 + '%';
-        const size = (Math.random() * 2 + 1).toFixed(1);
-        s.style.width = size + 'px';
-        s.style.height = size + 'px';
-        s.style.animationDelay = (Math.random() * 2.5).toFixed(2) + 's';
-        s.style.animationDuration = (1.5 + Math.random() * 2).toFixed(2) + 's';
-        container.appendChild(s);
+// Oltin kartalarga uzluksiz porillovchi yulduzchalar qo'shish
+function addSparkles(card, count) {
+    for (let i = 0; i < count; i++) {
+        const star = document.createElement('span');
+        star.className = 'sparkle-star';
+        star.style.top = Math.random() * 85 + '%';
+        star.style.left = Math.random() * 90 + '%';
+        star.style.animationDuration = (0.8 + Math.random() * 1.5) + 's';
+        star.style.animationDelay = (Math.random() * 2) + 's';
+        card.appendChild(star);
     }
 }
 
-window.onload = function () {
-    const grid = document.getElementById('numberGrid');
-    for (let i = 1; i <= quizData.length; i++) {
-        const btn = document.createElement('button');
-        btn.className = 'num-btn';
-        btn.innerText = i;
-        btn.onclick = () => pickNumber(i, btn);
-        grid.appendChild(btn);
-    }
-    buildStars();
-
-    const selectedAyat = ayats[Math.floor(Math.random() * ayats.length)];
-    document.getElementById('random-ayat').innerHTML = `
-        <div class="quran-box">
-            <span class="quran-ayat-text">"${selectedAyat.text}"</span>
-            <span class="quran-meta">${selectedAyat.meta}</span>
-        </div>
-    `;
-};
-
-function pickNumber(num, btnEl) {
-    const info = document.getElementById('range-info');
-    if (rangeStart === null) {
-        rangeStart = num;
-        btnEl.classList.add('picked');
-        info.innerText = `Boshlang'ich: ${num}. Endi oxirgi raqamni tanlang`;
-    } else {
-        let start = rangeStart;
-        let end = num;
-        if (end < start) { const t = start; start = end; end = t; }
-        btnEl.classList.add('picked');
-        info.innerText = `Tanlandi: ${start} - ${end}`;
-        setTimeout(() => startWithRange(start, end), 400);
-    }
-}
-
-function startWithRange(start, end) {
-    activeQuiz = quizData.slice(start - 1, end);
-    document.getElementById('select-screen').style.display = 'none';
-    document.getElementById('mode-screen').style.display = 'flex';
-}
-
-function chooseMode(mode) {
-    quizMode = mode;
-    if (mode === 'quiz-aralash' || mode === 'yopiq-aralash') {
-        activeQuiz = shuffle([...activeQuiz]);
-    }
-    document.getElementById('mode-screen').style.display = 'none';
-    document.getElementById('intro-screen').style.display = 'flex';
-    document.getElementById('intro-screen').style.opacity = '1';
-    startTimer();
-}
-
-function startTimer() {
-    let count = 3;
-    const disp = document.getElementById("countdown");
-    disp.innerText = count;
-    const timer = setInterval(() => {
-        count--;
-        if (count > 0) {
-            disp.innerText = count;
-        } else if (count === 0) {
-            disp.innerText = "Boshladik!";
-        } else {
-            clearInterval(timer);
-            document.getElementById("intro-screen").style.opacity = "0";
-            setTimeout(() => {
-                document.getElementById("intro-screen").style.display = "none";
-                document.getElementById("quiz").style.display = "block";
-                loadQ();
-            }, 800);
-        }
-    }, 1000);
-}
-
-function getOptionsFor(qData) {
-    return shuffle([qData.correct, ...getWrongs(qData.correct)]);
-}
-
-function loadQ() {
-    const qData = activeQuiz[currentQ];
-    document.getElementById('question').innerText = `${currentQ + 1}/${activeQuiz.length}. ${qData.q}`;
-    const optDiv = document.getElementById('options');
-    optDiv.innerHTML = '';
-
-    if (quizMode === 'yopiq' || quizMode === 'yopiq-aralash') {
-        loadClosedQ(qData, optDiv);
-    } else {
-        loadMultipleChoiceQ(qData, optDiv);
-    }
-}
-
-function loadMultipleChoiceQ(qData, optDiv) {
-    getOptionsFor(qData).forEach((opt) => {
-        const btn = document.createElement('div');
-        btn.className = 'option';
-        btn.innerText = opt;
-        btn.onclick = () => check(opt, btn, qData.correct);
-        optDiv.appendChild(btn);
-    });
-}
-
-function loadClosedQ(qData, optDiv) {
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.className = 'closed-input';
-    input.id = 'closed-answer';
-    input.placeholder = 'Javob yozing...';
-    input.onkeypress = (e) => { if (e.key === 'Enter') checkClosed(qData); };
-
-    const checkBtn = document.createElement('button');
-    checkBtn.className = 'btn-check';
-    checkBtn.innerText = 'Tekshirish';
-    checkBtn.onclick = () => checkClosed(qData);
-
-    const resultDiv = document.createElement('div');
-    resultDiv.id = 'closed-result';
-
-    optDiv.appendChild(input);
-    optDiv.appendChild(checkBtn);
-    optDiv.appendChild(resultDiv);
-    input.focus();
-}
-
-function nextQuestion(delay) {
-    setTimeout(() => {
-        currentQ++;
-        if (currentQ < activeQuiz.length) loadQ();
-        else finishQuiz();
-    }, delay);
-}
-
-function checkClosed(qData) {
-    const inputEl = document.getElementById('closed-answer');
-    const resultDiv = document.getElementById('closed-result');
-    const user = inputEl.value.toLowerCase().trim();
-    const correct = qData.correct.toLowerCase().trim();
-
-    answered++;
-    inputEl.disabled = true;
-    document.querySelector('.btn-check').disabled = true;
-
-    if (user === correct) {
-        resultDiv.innerHTML = '<b style="color:#00ff99;">✅ To\'g\'ri</b>';
-        score++;
-    } else {
-        resultDiv.innerHTML = '<b style="color:#ff4444;">❌ Noto\'g\'ri.</b><br> Javob: ' + qData.correct;
-    }
-    nextQuestion(2000);
-}
-
-function check(selected, element, correct) {
-    const options = element.parentElement.querySelectorAll('.option');
-    options.forEach(opt => opt.style.pointerEvents = 'none');
-    answered++;
-
-    if (selected === correct) {
-        element.classList.add('correct');
-        score++;
-    } else {
-        element.classList.add('wrong');
-        options.forEach(opt => {
-            if (opt.innerText === correct) opt.classList.add('correct');
-        });
-    }
-    nextQuestion(1000);
-}
-
-function finishQuiz() {
-    const wrong = answered - score;
-    document.getElementById('quiz').innerHTML = `
-        <h2>Natijalar</h2>
-        <div style="line-height: 2.2; font-size: 19px;">
-            Jami savollar: <b>${activeQuiz.length} ta</b><br>
-            To'g'ri javoblar: <span style="color:#00ff99;">${score} ta</span><br>
-            Xato javoblar: <span style="color:#ff4d4d;">${wrong} ta</span>
-        </div>
-        <button class="btn-finish" onclick="location.reload()">Qaytadan boshlash</button>
-    `;
-}
+document.querySelectorAll('.card-gold').forEach(function (card) {
+    addSparkles(card, 10);
+});
 </script>
+
 </body>
 </html>
