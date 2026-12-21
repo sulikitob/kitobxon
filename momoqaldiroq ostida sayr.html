@@ -253,9 +253,19 @@ window.AJDAR_START_MS = 1500;
     }
     window.addEventListener('resize', resize); resize();
 
-    scene.add(new T3.HemisphereLight(0xbfd4ff, 0x14061c, 1.1));
-    [[0xffffff, 1.3, 5, 8, 6], [0xff1f2d, 2.2, -8, 2, -6], [0x8a35ff, 1.2, 8, -3, -4]].forEach(function (a) {
-      var l = new T3.DirectionalLight(a[0], a[1]); l.position.set(a[2], a[3], a[4]); scene.add(l);
+    // Yuklangan fayldagi ko'rinishni aynan takrorlash:
+    // u yerda kamera (.4,.65,1) tomondan qaraydi, ajdarning "tepasi" dunyo y o'qi.
+    // Bu yerda kamera to'g'ri qaraydi, ajdar tepasi = UP. Chiroqlarni shunga mos aylantiramiz.
+    var UP = V(0, 0.856, 0.5166).normalize();
+    var e1 = V(0.4, 0.65, 1).normalize(), yF = V(0, 1, 0);
+    var e2 = yF.clone().sub(e1.clone().multiplyScalar(yF.dot(e1))).normalize(), e3 = new T3.Vector3().crossVectors(e1, e2);
+    var f1 = V(0, 0, 1), f2 = UP.clone().sub(f1.clone().multiplyScalar(UP.dot(f1))).normalize(), f3 = new T3.Vector3().crossVectors(f1, f2);
+    function toView(p) {
+      return f1.clone().multiplyScalar(p.dot(e1)).add(f2.clone().multiplyScalar(p.dot(e2))).add(f3.clone().multiplyScalar(p.dot(e3)));
+    }
+    var hemi = new T3.HemisphereLight(0xbfd4ff, 0x14061c, 1.1); hemi.position.copy(UP); scene.add(hemi);
+    [[0xffffff, 1.3, V(5, 8, 6)], [0xff1f2d, 2.2, V(-8, 2, -6)], [0x8a35ff, 1.2, V(8, -3, -4)]].forEach(function (a) {
+      var l = new T3.DirectionalLight(a[0], a[1]); l.position.copy(toView(a[2])); scene.add(l);
     });
 
     // ---------- materiallar (yuklangan fayldagi asl ranglar) ----------
@@ -399,7 +409,6 @@ window.AJDAR_START_MS = 1500;
     function setMood(n, sec) {
       mood = n; moodEnd = clock + sec;
       bub.textContent = EM[n][0];
-      eyeM.emissive.setHex(EM[n][3]);
     }
 
     // ---------- harakat ----------
@@ -428,7 +437,7 @@ window.AJDAR_START_MS = 1500;
     var link = document.getElementById('ajdar-link');
     if (link) link.addEventListener('click', function (e) { e.preventDefault(); show(!on); });
 
-    var m4 = new T3.Matrix4(), O = V(0, 0, 0), UP = V(0, 0.6, 0.8), dir = V(0, 0, 0);
+    var m4 = new T3.Matrix4(), O = V(0, 0, 0), dir = V(0, 0, 0);
     function sample(d) {
       for (var k = 1; k < trail.length; k++) {
         var l = trail[k - 1].distanceTo(trail[k]);
@@ -485,10 +494,9 @@ window.AJDAR_START_MS = 1500;
       }
 
       // qanot qoqish, og'iz, mo'ylov
-      var flap = (kq < 1 ? 9 : 6);
-      wings.forEach(function (w) { w[0].rotation.z = w[1] * (0.1 + 0.45 * Math.sin(clock * flap)); });
-      jaw.rotation.x = e[2] * (0.8 + Math.sin(clock * 6) * 0.2);
-      hairs.forEach(function (m, k) { m.rotation.set(0.06 * Math.sin(clock * 3 + k), 0.1 * Math.sin(clock * 2.4 + k * 0.4), 0); });
+      wings.forEach(function (w) { w[0].rotation.z = w[1] * (0.1 + 0.4 * Math.sin(clock * 3.14)); });
+      jaw.rotation.x = mood === 'jahl' ? e[2] * (0.8 + Math.sin(clock * 6) * 0.2) : 0;
+      hairs.forEach(function (m, k) { m.rotation.set(0.06 * Math.sin(clock * 5.65 + k * 0.5), 0.08 * Math.sin(clock * 4.4 + k * 0.4), 0); });
 
       hx = pts[0].x; hy = -pts[0].y;
       bub.style.transform = 'translate(' + (hx + 30) + 'px,' + (hy - 90) + 'px)';
