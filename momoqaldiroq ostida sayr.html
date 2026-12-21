@@ -204,5 +204,316 @@ document.querySelectorAll('.card-gold').forEach(function (card) {
 });
 </script>
 
+<!-- Katta ajdar (shu fayl ichida, alohida fayl kerak emas) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+window.AJDAR_START_MS = 1500;
+/* Katta qora ajdar: orqadan uchib keladi va kartochkalarni daraxtdek o'rab oladi. three.js r128 kerak. */
+(function () {
+  if (window.__ajdar2) return; window.__ajdar2 = 1;
+
+  var failed = false;
+  function fail(m) {
+    if (failed) return; failed = true;
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:0;top:0;right:0;z-index:99999;background:#c00;color:#fff;padding:14px;font:40px Arial';
+    d.textContent = 'Ajdar xatosi: ' + m;
+    document.body.appendChild(d);
+  }
+  if (!window.THREE) { fail('three.js yuklanmadi (internet yoki CDN)'); return; }
+  try { main(); } catch (e) { fail(e.message); }
+
+  function main() {
+    var T3 = THREE, V = function (x, y, z) { return new T3.Vector3(x, y, z); };
+    var U = 22, N = 95, GAP = 0.55 * U, ENTER = 5;   // U: kattaligi, N: uzunligi, ENTER: kirib kelish soniyasi
+
+    // ---------- ikki qatlam: kartochka orqasi va oldi ----------
+    // Kartochkalar z-index:1, orqa qatlam 0, old qatlam 5
+    var st = document.createElement('style');
+    st.textContent = '.card{z-index:1}';
+    document.head.appendChild(st);
+
+    function layer(z, dn) {
+      var c = document.createElement('canvas');
+      c.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:' + z;
+      document.body.appendChild(c);
+      var r = new T3.WebGLRenderer({ canvas: c, alpha: true, antialias: true });
+      r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      r.clippingPlanes = [new T3.Plane(V(0, 0, dn), 0)];
+      return { c: c, r: r };
+    }
+    var layers = [layer(0, -1), layer(5, 1)];
+    var scene = new T3.Scene(), cam = new T3.OrthographicCamera(0, 1, 0, -1, 1, 3000);
+    cam.position.z = 1500;
+    var W, H;
+    function resize() {
+      W = window.innerWidth; H = window.innerHeight;
+      cam.right = W; cam.bottom = -H; cam.updateProjectionMatrix();
+      layers.forEach(function (l) { l.r.setSize(W, H, false); });
+    }
+    window.addEventListener('resize', resize); resize();
+
+    scene.add(new T3.HemisphereLight(0xdde8ff, 0x3a1030, 1.6));
+    [[0xffffff, 2.0, 3, 5, 6], [0xff3344, 2.4, -6, 2, 2], [0xa050ff, 1.8, 6, -3, 3]].forEach(function (a) {
+      var l = new T3.DirectionalLight(a[0], a[1]); l.position.set(a[2], a[3], a[4]); scene.add(l);
+    });
+
+    // ---------- materiallar ----------
+    function mat(c, e, ei, x) {
+      return new T3.MeshStandardMaterial(Object.assign({
+        color: c, emissive: e || 0, emissiveIntensity: ei || 0.15,
+        metalness: 0.4, roughness: 0.4, side: T3.DoubleSide
+      }, x || {}));
+    }
+    var black = mat(0x3c3c50, 0x101018), scaleM = mat(0x2e2038, 0x100818),
+        belly = mat(0x8a1a28, 0x300408), bone = mat(0xc42838, 0x400408),
+        glow = mat(0xffc02e, 0x805000, 0.5), eyeM = mat(0xffc02e, 0xff9d00, 0.9),
+        skin = mat(0x3a2f5c, 0x1a0f33, 0.4, { metalness: 0.1, roughness: 0.7 }),
+        hair = mat(0x7a4a5a, 0x200408, 0.3, { metalness: 0.2, roughness: 0.6 });
+
+    function add(par, geo, m, pos, sc) {
+      var o = new T3.Mesh(geo, m);
+      if (pos) o.position.copy(pos);
+      if (sc) o.scale.set(sc[0], sc[1], sc[2]);
+      par.add(o); return o;
+    }
+    function grp(par) { var g = new T3.Group(); if (par) par.add(g); return g; }
+    function limb(par, a, b, r1, r2, m) {
+      var d = b.clone().sub(a);
+      add(par, new T3.CylinderGeometry(r2, r1, d.length(), 7), m || black, a.clone().add(b).multiplyScalar(0.5))
+        .quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+    }
+    function spike(par, p, dir, r, h, m) {
+      dir.normalize();
+      add(par, new T3.ConeGeometry(r, h, 5), m, p.clone().addScaledVector(dir, h / 2))
+        .quaternion.setFromUnitVectors(V(0, 1, 0), dir);
+    }
+    function geom(v) {
+      var g = new T3.BufferGeometry();
+      g.setAttribute('position', new T3.Float32BufferAttribute(v, 3));
+      g.computeVertexNormals(); return g;
+    }
+    // mo'ylov: uchiga qarab ingichkalashadi
+    function strand(par, pts, r) {
+      var c = new T3.CatmullRomCurve3(pts), n = 14, s = 4, g = new T3.TubeGeometry(c, n, r, s, false), p = g.attributes.position;
+      for (var i = 0; i <= n; i++) {
+        var o = c.getPointAt(i / n), k = 1 - 0.92 * i / n;
+        for (var j = 0; j <= s; j++) {
+          var q = i * (s + 1) + j;
+          p.setXYZ(q, o.x + (p.getX(q) - o.x) * k, o.y + (p.getY(q) - o.y) * k, o.z + (p.getZ(q) - o.z) * k);
+        }
+      }
+      add(par, g, hair);
+    }
+
+    // ---------- tangachali bo'g'in ----------
+    var sv = [], bv = [];
+    for (var row = 0; row < 3; row++) for (var j = 0; j < 16; j++) {
+      (function (a, z) {
+        var pt = function (da, r, dz) { return [Math.cos(a + da) * r, Math.sin(a + da) * r, z + dz]; };
+        var F = pt(0, 0.96, 0.12), L = pt(0.22, 1.02, -0.06), R = pt(-0.22, 1.02, -0.06),
+            Tp = pt(0, 1.2, -0.32), Mm = pt(0, 1.14, -0.07);
+        var tgt = Math.sin(a) < -0.7 ? bv : sv;
+        tgt.push.apply(tgt, [].concat(F, L, Mm, F, Mm, R, L, Tp, Mm, Mm, Tp, R));
+      })((j + (row % 2) * 0.5) / 16 * Math.PI * 2, 0.36 - row * 0.24);
+    }
+    var scaleG = geom(sv), bellyG = geom(bv),
+        coreG = new T3.CylinderGeometry(1, 1, 0.85, 16, 1, true).rotateX(Math.PI / 2);
+
+    function rad(i) { var t = i / N; return (0.8 * Math.pow(1 - t, 0.6) + 0.07) * (i < 8 ? 0.75 + i * 0.031 : 1); }
+
+    var segs = [], hairs = [], wings = [], eyes = [];
+    for (var i = 0; i < N; i++) {
+      var g = grp(scene), r = rad(i);
+      segs.push(g);
+      add(g, coreG, black, null, [r, r, 1]);
+      add(g, scaleG, i % 2 ? black : scaleM, null, [r, r, 1]);
+      add(g, bellyG, belly, null, [r, r, 1]);
+      if (i > 0 && i % 2 === 0) spike(g, V(0, r, 0), V(0, 1, -0.8), r * 0.22, r * (i % 4 ? 0.8 : 1.25), i % 4 ? bone : glow);
+    }
+    spike(segs[N - 1], V(0, 0, 0), V(0, 0, -1), 0.15, 1.4, glow);
+
+    // ---------- bosh ----------
+    var head = grp(segs[0]); head.position.z = 0.7; head.scale.setScalar(1.1);
+    function ball(par, p, r, m, s) { return add(par, new T3.SphereGeometry(r, 16, 12), m, p, s); }
+    ball(head, V(0, 0.05, 0), 0.72, black, [1, 0.85, 1.1]);
+    ball(head, V(0, 0, 0.85), 0.48, scaleM, [0.95, 0.65, 1.7]);
+    var jaw = grp(head); jaw.position.set(0, -0.3, 0.2);
+    ball(jaw, V(0, -0.3, 0.45), 0.4, belly, [0.9, 0.35, 1.8]);
+    [-1, 1].forEach(function (s) {
+      var h = function (x, y, z) { return V(s * x, y, z); };
+      eyes.push(ball(head, h(0.45, 0.25, 0.5), 0.13, eyeM));
+      ball(head, h(0.2, 0.1, 1.62), 0.07, eyeM);
+      limb(head, h(0.15, 0.42, 0.72), h(0.68, 0.46, 0.15), 0.11, 0.17);
+      limb(head, h(0.35, 0.45, -0.2), h(0.8, 1.1, -0.8), 0.22, 0.14, bone);
+      limb(head, h(0.8, 1.1, -0.8), h(1, 1.4, -1.8), 0.14, 0.09, bone);
+      spike(head, h(1, 1.4, -1.8), h(-0.1, 0.7, -1), 0.09, 0.9, bone);
+      spike(head, h(0.8, 1.1, -0.8), h(0.4, 1, 0), 0.09, 0.8, bone);
+      for (var k = 0; k < 5; k++) {
+        var zz = 0.7 + k * 0.2;
+        spike(head, h(0.36 - k * 0.035, -0.24, zz), V(0, -1, 0), 0.045, 0.25, bone);
+        spike(jaw, h(0.3 - k * 0.03, -0.26, zz - 0.2), V(0, 1, 0), 0.035, 0.18, bone);
+      }
+      var mo = grp(head); hairs.push(mo);
+      strand(mo, [h(0.2, 0.05, 1.62), h(1.1, 0.35, 1.9), h(2.1, -0.1, 1), h(2.5, 0.2, -0.6), h(3.2, -0.3, -2.6)], 0.07);
+    });
+
+    // ---------- panjalar ----------
+    [13, 48].forEach(function (i) {
+      [-1, 1].forEach(function (s) {
+        var g = segs[i], r = rad(i),
+            a = V(s * r * 0.8, -r * 0.4, 0), k = V(s * (r + 0.9), -r - 0.3, -0.4), w = V(s * (r + 1.1), -r - 1.3, 0.4);
+        limb(g, a, k, 0.3, 0.2); limb(g, k, w, 0.2, 0.12);
+        [-0.4, 0, 0.4].forEach(function (d) {
+          var tip = w.clone().add(V(d, -0.3, 0.55));
+          limb(g, w, tip, 0.1, 0.07); spike(g, tip, V(d * 0.4, -0.8, 0.6), 0.07, 0.45, bone);
+        });
+      });
+    });
+
+    // ---------- katta qanotlar ----------
+    [-1, 1].forEach(function (s) {
+      var w = grp(segs[15]); w.position.set(s * 0.5, 0.4, 0); w.scale.setScalar(0.85);
+      wings.push([w, s]);
+      var P = [[0, 0, 0.3], [4, 2.2, 0], [9, 3.2, -1.5], [19, 1.5, -10], [11, 0.6, -6], [12, -0.3, -11], [6.5, 0, -6.5], [5, -0.3, -9.5], [0, 0, -3.5]]
+        .map(function (p) { return V(s * p[0], p[1], p[2]); });
+      var v = [];
+      [[2, 3, 4], [2, 4, 5], [2, 5, 6], [2, 6, 1], [1, 6, 7], [1, 7, 0], [0, 7, 8]].forEach(function (f) {
+        f.forEach(function (q) { v.push(P[q].x, P[q].y, P[q].z); });
+      });
+      add(w, geom(v), skin);
+      limb(w, P[0], P[1], 0.32, 0.22); limb(w, P[1], P[2], 0.22, 0.15);
+      [3, 5, 7].forEach(function (q) { limb(w, P[2], P[q], 0.13, 0.02, black); });
+      spike(w, P[2], V(s * 0.3, 1, 0.3), 0.18, 1.8, black);
+    });
+
+    // ---------- emotsiyalar: emoji, tezlik, og'iz, ko'z rangi ----------
+    var EM = {
+      xursand: ['😄', 1.5, 0.15, 0xff9d00], sevgi: ['😍', 0.8, 0.05, 0xff3d7a],
+      qiziq:   ['🤔', 0.9, 0, 0xff9d00],     jahl: ['😡', 2.4, 0.65, 0xff0000],
+      hayron:  ['😲', 1.2, 0.5, 0xffd000],   uyqu: ['😴', 0.35, 0, 0x553300],
+      mag:     ['😎', 1.1, 0.1, 0xff9d00]
+    };
+    var names = Object.keys(EM), mood = 'xursand', moodEnd = 0;
+    var bub = document.createElement('div');
+    bub.style.cssText = 'position:fixed;left:0;top:0;z-index:6;pointer-events:none;font-size:34px;will-change:transform';
+    document.body.appendChild(bub);
+
+    var clock = 0, ang = Math.PI, card = null, cardEnd = 0, on = true, started = false, mx = -999, my = -999, hx = -999, hy = -999;
+    function setMood(n, sec) {
+      mood = n; moodEnd = clock + sec;
+      bub.textContent = EM[n][0];
+      eyeM.emissive.setHex(EM[n][3]);
+    }
+
+    // ---------- harakat ----------
+    var pos = V(window.innerWidth * 0.5, -(window.scrollY + window.innerHeight * 0.3), -520), trail = [];
+    for (var t = 0; t < N * 4; t++) trail.push(V(pos.x - t * 0.8, pos.y, pos.z - t * 1.5));
+
+    function pickCard() {
+      var list = [].filter.call(document.querySelectorAll('.card'), function (el) {
+        var b = el.getBoundingClientRect();
+        return b.width > 0 && b.bottom > 80 && b.top < H - 80;
+      });
+      card = list[Math.floor(Math.random() * list.length)] || null;
+      cardEnd = clock + 9 + Math.random() * 5;
+    }
+
+    window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+    window.addEventListener('pointerdown', function (e) {
+      if (Math.hypot(e.clientX - hx, e.clientY - hy) < 90) setMood('jahl', 3);
+    }, { passive: true });
+
+    function show(v) {
+      on = v;
+      layers.forEach(function (l) { l.c.style.display = v ? '' : 'none'; });
+      bub.style.display = v ? '' : 'none';
+    }
+    var link = document.getElementById('ajdar-link');
+    if (link) link.addEventListener('click', function (e) { e.preventDefault(); show(!on); });
+
+    var m4 = new T3.Matrix4(), O = V(0, 0, 0), UP = V(0, 0.6, 0.8), dir = V(0, 0, 0);
+    function sample(d) {
+      for (var k = 1; k < trail.length; k++) {
+        var l = trail[k - 1].distanceTo(trail[k]);
+        if (d <= l) return trail[k - 1].clone().lerp(trail[k], l ? d / l : 0);
+        d -= l;
+      }
+      return trail[trail.length - 1].clone();
+    }
+    window.__ajdarDbg = { segs: segs };
+
+    var last = performance.now();
+    function frame(now) {
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!on || !started) return;
+      clock += dt;
+      if (clock > moodEnd) setMood(names[Math.floor(Math.random() * names.length)], 4 + Math.random() * 4);
+
+      // orqadan kirib kelish: kichikdan katta, uzoqdan yaqinga
+      var kq = Math.min(1, clock / ENTER), kk = kq * kq * (3 - 2 * kq), s = 0.12 + 0.88 * kk;
+
+      var sy = window.scrollY;
+      var b = card && card.getBoundingClientRect();
+      if (!b || clock > cardEnd || b.bottom < 0 || b.top > H) { pickCard(); b = card && card.getBoundingClientRect(); }
+
+      var e = EM[mood];
+      ang += dt * e[1] * 1.1;
+
+      // daraxtni o'raganday: kartochka atrofida spiral, y sekin siljiydi
+      var cx = b ? b.left + b.width / 2 : W / 2;
+      var cy = b ? b.top + b.height / 2 : H / 2;
+      var rx = b ? b.width / 2 + 30 : 250;
+      var ry = b ? b.height / 2 + 30 : 150;
+      var goal = V(cx + Math.cos(ang) * rx, -(cy + sy + Math.sin(ang * 0.3) * ry), Math.sin(ang) * 110 - 520 * (1 - kk));
+      if (mood === 'qiziq' && mx > 0) goal.set(mx + Math.cos(ang) * 120, -(my + sy + Math.sin(ang) * 70), 60);
+
+      var step = goal.sub(pos).multiplyScalar(Math.min(1, dt * 3));
+      step.clampLength(0, dt * 650); pos.add(step);
+      if (pos.distanceTo(trail[0]) > 4) { trail.unshift(pos.clone()); if (trail.length > 600) trail.pop(); }
+
+      var pts = [];
+      for (var i2 = 0; i2 < N; i2++) {
+        var p = i2 ? sample(i2 * GAP * s) : pos.clone();
+        p.y += sy + Math.sin(clock * 5 - i2 * 0.3) * U * s * 0.5 * (i2 / N);
+        pts.push(p);
+      }
+      for (var i3 = 0; i3 < N; i3++) {
+        segs[i3].position.copy(pts[i3]);
+        segs[i3].scale.setScalar(U * s);
+        dir.subVectors(pts[Math.max(0, i3 - 1)], pts[i3 ? i3 : 1]);
+        if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0);
+        dir.normalize();
+        m4.lookAt(dir, O, UP);
+        segs[i3].quaternion.setFromRotationMatrix(m4);
+      }
+
+      // qanot qoqish, og'iz, mo'ylov
+      var flap = (kq < 1 ? 9 : 6);
+      wings.forEach(function (w) { w[0].rotation.z = w[1] * (0.1 + 0.45 * Math.sin(clock * flap)); });
+      jaw.rotation.x = e[2] * (0.8 + Math.sin(clock * 6) * 0.2);
+      hairs.forEach(function (m, k) { m.rotation.set(0.06 * Math.sin(clock * 3 + k), 0.1 * Math.sin(clock * 2.4 + k * 0.4), 0); });
+
+      hx = pts[0].x; hy = -pts[0].y;
+      bub.style.transform = 'translate(' + (hx + 30) + 'px,' + (hy - 90) + 'px)';
+      layers.forEach(function (l) { l.r.render(scene, cam); });
+    }
+    function loop(now) {
+      requestAnimationFrame(loop);
+      try { frame(now); } catch (err) { fail(err.message); }
+    }
+    requestAnimationFrame(loop);
+
+    setTimeout(function () {
+      pos.set(W * 0.5, -(window.scrollY + H * 0.3), -520);
+      trail.forEach(function (q, k) { q.set(pos.x - k * 0.8, pos.y, pos.z - k * 1.5); });
+      setMood('xursand', 5);
+      started = true;
+    }, window.AJDAR_START_MS != null ? window.AJDAR_START_MS : 1500);
+  }
+})();
+
+</script>
+
 </body>
 </html>
