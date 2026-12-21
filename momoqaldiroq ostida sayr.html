@@ -406,6 +406,26 @@ window.AJDAR_START_MS = 1500;
     document.body.appendChild(bub);
 
     var clock = 0, ang = Math.PI, card = null, cardEnd = 0, on = true, started = false, mx = -999, my = -999, hx = -999, hy = -999;
+    var lastMoveT = -99, mode = 'free', modeEnd = 15, boost = 0, burst = 0, tf = 0;
+
+    // ---------- olov uchqunlari ----------
+    var SP = 260, spPos = new Float32Array(SP * 3), spCol = new Float32Array(SP * 3),
+        spVel = new Float32Array(SP * 3), spLife = new Float32Array(SP), spMax = new Float32Array(SP), spI = 0;
+    for (var q0 = 0; q0 < SP; q0++) spPos[q0 * 3 + 1] = 1e5;
+    var spGeo = new T3.BufferGeometry();
+    spGeo.setAttribute('position', new T3.BufferAttribute(spPos, 3).setUsage(T3.DynamicDrawUsage));
+    spGeo.setAttribute('color', new T3.BufferAttribute(spCol, 3).setUsage(T3.DynamicDrawUsage));
+    var sparks = new T3.Points(spGeo, new T3.PointsMaterial({
+      size: 5, sizeAttenuation: false, vertexColors: true, transparent: true,
+      blending: T3.AdditiveBlending, depthWrite: false
+    }));
+    sparks.frustumCulled = false; scene.add(sparks);
+    function emit(x, y, z, vx, vy, vz) {
+      var i = spI; spI = (spI + 1) % SP;
+      spPos[i * 3] = x; spPos[i * 3 + 1] = y; spPos[i * 3 + 2] = z;
+      spVel[i * 3] = vx; spVel[i * 3 + 1] = vy; spVel[i * 3 + 2] = vz;
+      spMax[i] = spLife[i] = 0.6 + Math.random() * 0.8;
+    }
     function setMood(n, sec) {
       mood = n; moodEnd = clock + sec;
       bub.textContent = EM[n][0];
@@ -424,9 +444,14 @@ window.AJDAR_START_MS = 1500;
       cardEnd = clock + 9 + Math.random() * 5;
     }
 
-    window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+    function moved(x, y) { mx = x; my = y; lastMoveT = performance.now() / 1000; }
+    window.addEventListener('pointermove', function (e) { moved(e.clientX, e.clientY); }, { passive: true });
+    window.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (t) moved(t.clientX, t.clientY); }, { passive: true });
+    window.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (t) moved(t.clientX, t.clientY); }, { passive: true });
+    // bosilganda ajdar o'sha joyga otiladi va olov purkaydi
     window.addEventListener('pointerdown', function (e) {
-      if (Math.hypot(e.clientX - hx, e.clientY - hy) < 90) setMood('jahl', 3);
+      moved(e.clientX, e.clientY);
+      boost = 1.3; burst = 40; setMood('jahl', 2.2);
     }, { passive: true });
 
     function show(v) {
@@ -446,7 +471,7 @@ window.AJDAR_START_MS = 1500;
       }
       return trail[trail.length - 1].clone();
     }
-    window.__ajdarDbg = { segs: segs };
+    window.__ajdarDbg = { segs: segs, st: function () { return { mode: mode, last: lastMoveT, mx: mx, my: my }; } };
 
     var last = performance.now();
     function frame(now) {
@@ -463,18 +488,36 @@ window.AJDAR_START_MS = 1500;
       if (!b || clock > cardEnd || b.bottom < 0 || b.top > H) { pickCard(); b = card && card.getBoundingClientRect(); }
 
       var e = EM[mood];
-      ang += dt * e[1] * 1.1;
+      var Tn = now / 1000;
+      var mouseOn = (Tn - lastMoveT) < 2.5 && kq >= 1;
+      if (!mouseOn && clock > modeEnd) {
+        mode = mode === 'free' ? 'card' : 'free';
+        modeEnd = clock + (mode === 'free' ? 12 + Math.random() * 4 : 10 + Math.random() * 5);
+      }
+      var cur = mouseOn ? 'mouse' : mode;
+      ang += dt * e[1] * (cur === 'mouse' ? 1.4 : 1.1);
 
-      // daraxtni o'raganday: kartochka atrofida spiral, y sekin siljiydi
-      var cx = b ? b.left + b.width / 2 : W / 2;
-      var cy = b ? b.top + b.height / 2 : H / 2;
-      var rx = b ? b.width / 2 + 50 : 280;
-      var ry = b ? b.height / 2 + 50 : 170;
-      var goal = V(cx + Math.cos(ang) * rx, -(cy + sy + Math.sin(ang * 0.3) * ry), Math.sin(ang) * 140 - 520 * (1 - kk));
-      if (mood === 'qiziq' && mx > 0) goal.set(mx + Math.cos(ang) * 120, -(my + sy + Math.sin(ang) * 70), 60);
+      var goal;
+      if (cur === 'mouse') {
+        // sichqoncha atrofida aylanadi
+        goal = V(mx + Math.cos(ang * 1.4) * 150, -(my + sy + Math.sin(ang * 1.4) * 90), Math.sin(ang) * 130);
+      } else if (cur === 'free') {
+        // ekranning yuqori qismida o'zi erkin uchib, halqa yasaydi
+        tf += dt * e[1] / 1.5; var u = tf * 0.45;
+        goal = V(W * (0.5 + 0.40 * Math.sin(u)), -(sy + H * (0.28 + 0.12 * Math.sin(2 * u + 1)) + 55 * Math.cos(3 * u)),
+                 150 * Math.sin(u * 1.7) - 40 - 520 * (1 - kk));
+      } else {
+        // daraxtni o'raganday: kartochka atrofida spiral, y sekin siljiydi
+        var cx = b ? b.left + b.width / 2 : W / 2;
+        var cy = b ? b.top + b.height / 2 : H / 2;
+        var rx = b ? b.width / 2 + 50 : 280;
+        var ry = b ? b.height / 2 + 50 : 170;
+        goal = V(cx + Math.cos(ang) * rx, -(cy + sy + Math.sin(ang * 0.3) * ry), Math.sin(ang) * 140 - 520 * (1 - kk));
+      }
 
       var step = goal.sub(pos).multiplyScalar(Math.min(1, dt * 3));
-      step.clampLength(0, dt * 650); pos.add(step);
+      step.clampLength(0, dt * 650 * (boost > 0 ? 2.2 : 1)); pos.add(step);
+      if (boost > 0) boost -= dt;
       if (pos.distanceTo(trail[0]) > 4) { trail.unshift(pos.clone()); if (trail.length > 1400) trail.pop(); }
 
       var pts = [];
@@ -497,6 +540,25 @@ window.AJDAR_START_MS = 1500;
       wings.forEach(function (w) { w[0].rotation.z = w[1] * (0.1 + 0.4 * Math.sin(clock * 3.14)); });
       jaw.rotation.x = mood === 'jahl' ? e[2] * (0.8 + Math.sin(clock * 6) * 0.2) : 0;
       hairs.forEach(function (m, k) { m.rotation.set(0.06 * Math.sin(clock * 5.65 + k * 0.5), 0.08 * Math.sin(clock * 4.4 + k * 0.4), 0); });
+
+      // uchqunlar: og'izdan chiqadi
+      var hf = pts[0].clone().sub(pts[1]); if (hf.lengthSq() < 1e-6) hf.set(1, 0, 0); hf.normalize();
+      var mx0 = pts[0].x + hf.x * 2.4 * U * s, my0 = pts[0].y + hf.y * 2.4 * U * s - 0.2 * U * s, mz0 = pts[0].z + hf.z * 2.4 * U * s;
+      var nEm = (mood === 'jahl' ? 6 : 2) + burst; burst = 0;
+      for (var q = 0; q < nEm; q++) {
+        var sp = 90 + Math.random() * 160;
+        emit(mx0, my0, mz0, hf.x * sp + (Math.random() - 0.5) * 120, hf.y * sp + (Math.random() - 0.5) * 120, (Math.random() - 0.5) * 120);
+      }
+      for (var si = 0; si < SP; si++) {
+        if (spLife[si] <= 0) continue;
+        spLife[si] -= dt;
+        if (spLife[si] <= 0) { spPos[si * 3 + 1] = 1e5; spCol[si * 3] = spCol[si * 3 + 1] = spCol[si * 3 + 2] = 0; continue; }
+        spVel[si * 3 + 1] += 40 * dt;
+        spPos[si * 3] += spVel[si * 3] * dt; spPos[si * 3 + 1] += spVel[si * 3 + 1] * dt; spPos[si * 3 + 2] += spVel[si * 3 + 2] * dt;
+        var f = spLife[si] / spMax[si];
+        spCol[si * 3] = f; spCol[si * 3 + 1] = 0.62 * f; spCol[si * 3 + 2] = 0.12 * f;
+      }
+      spGeo.attributes.position.needsUpdate = true; spGeo.attributes.color.needsUpdate = true;
 
       hx = pts[0].x; hy = -pts[0].y;
       bub.style.transform = 'translate(' + (hx + 30) + 'px,' + (hy - 90) + 'px)';
