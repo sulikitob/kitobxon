@@ -225,7 +225,7 @@ window.AJDAR_START_MS = 1500;
 
   function main() {
     var T3 = THREE, V = function (x, y, z) { return new T3.Vector3(x, y, z); };
-    var U = 22, N = 95, GAP = 0.55 * U, ENTER = 5;   // U: kattaligi, N: uzunligi, ENTER: kirib kelish soniyasi
+    var U = 36, N = 140, GAP = 0.55 * U, ENTER = 5;   // U: kattaligi, N: uzunligi, ENTER: kirib kelish soniyasi
 
     // ---------- ikki qatlam: kartochka orqasi va oldi ----------
     // Kartochkalar z-index:1, orqa qatlam 0, old qatlam 5
@@ -253,23 +253,19 @@ window.AJDAR_START_MS = 1500;
     }
     window.addEventListener('resize', resize); resize();
 
-    scene.add(new T3.HemisphereLight(0xdde8ff, 0x3a1030, 1.6));
-    [[0xffffff, 2.0, 3, 5, 6], [0xff3344, 2.4, -6, 2, 2], [0xa050ff, 1.8, 6, -3, 3]].forEach(function (a) {
+    scene.add(new T3.HemisphereLight(0xbfd4ff, 0x14061c, 1.1));
+    [[0xffffff, 1.3, 5, 8, 6], [0xff1f2d, 2.2, -8, 2, -6], [0x8a35ff, 1.2, 8, -3, -4]].forEach(function (a) {
       var l = new T3.DirectionalLight(a[0], a[1]); l.position.set(a[2], a[3], a[4]); scene.add(l);
     });
 
-    // ---------- materiallar ----------
-    function mat(c, e, ei, x) {
-      return new T3.MeshStandardMaterial(Object.assign({
-        color: c, emissive: e || 0, emissiveIntensity: ei || 0.15,
-        metalness: 0.4, roughness: 0.4, side: T3.DoubleSide
-      }, x || {}));
+    // ---------- materiallar (yuklangan fayldagi asl ranglar) ----------
+    function mat(c, o) {
+      return new T3.MeshStandardMaterial(Object.assign({ color: c, metalness: 0.6, roughness: 0.34, side: T3.DoubleSide }, o || {}));
     }
-    var black = mat(0x3c3c50, 0x101018), scaleM = mat(0x2e2038, 0x100818),
-        belly = mat(0x8a1a28, 0x300408), bone = mat(0xc42838, 0x400408),
-        glow = mat(0xffc02e, 0x805000, 0.5), eyeM = mat(0xffc02e, 0xff9d00, 0.9),
-        skin = mat(0x3a2f5c, 0x1a0f33, 0.4, { metalness: 0.1, roughness: 0.7 }),
-        hair = mat(0x7a4a5a, 0x200408, 0.3, { metalness: 0.2, roughness: 0.6 });
+    var black = mat(0x0a0a10), scaleM = mat(0x1a0a10), belly = mat(0x5c0a12), bone = mat(0x8f1420),
+        glow = mat(0xffc02e, { emissive: 0xff9d00 }), eyeM = mat(0xffc02e, { emissive: 0xff9d00 }),
+        skin = mat(0x08080c, { emissive: 0x000000 }),
+        hair = mat(0x2a1418, { emissive: 0x1c0306, metalness: 0.2, roughness: 0.6 });
 
     function add(par, geo, m, pos, sc) {
       var o = new T3.Mesh(geo, m);
@@ -359,7 +355,7 @@ window.AJDAR_START_MS = 1500;
     });
 
     // ---------- panjalar ----------
-    [13, 48].forEach(function (i) {
+    [19, 71].forEach(function (i) {
       [-1, 1].forEach(function (s) {
         var g = segs[i], r = rad(i),
             a = V(s * r * 0.8, -r * 0.4, 0), k = V(s * (r + 0.9), -r - 0.3, -0.4), w = V(s * (r + 1.1), -r - 1.3, 0.4);
@@ -373,7 +369,7 @@ window.AJDAR_START_MS = 1500;
 
     // ---------- katta qanotlar ----------
     [-1, 1].forEach(function (s) {
-      var w = grp(segs[15]); w.position.set(s * 0.5, 0.4, 0); w.scale.setScalar(0.85);
+      var w = grp(segs[22]); w.position.set(s * 0.5, 0.4, 0); w.scale.setScalar(0.85);
       wings.push([w, s]);
       var P = [[0, 0, 0.3], [4, 2.2, 0], [9, 3.2, -1.5], [19, 1.5, -10], [11, 0.6, -6], [12, -0.3, -11], [6.5, 0, -6.5], [5, -0.3, -9.5], [0, 0, -3.5]]
         .map(function (p) { return V(s * p[0], p[1], p[2]); });
@@ -463,14 +459,14 @@ window.AJDAR_START_MS = 1500;
       // daraxtni o'raganday: kartochka atrofida spiral, y sekin siljiydi
       var cx = b ? b.left + b.width / 2 : W / 2;
       var cy = b ? b.top + b.height / 2 : H / 2;
-      var rx = b ? b.width / 2 + 30 : 250;
-      var ry = b ? b.height / 2 + 30 : 150;
-      var goal = V(cx + Math.cos(ang) * rx, -(cy + sy + Math.sin(ang * 0.3) * ry), Math.sin(ang) * 110 - 520 * (1 - kk));
+      var rx = b ? b.width / 2 + 50 : 280;
+      var ry = b ? b.height / 2 + 50 : 170;
+      var goal = V(cx + Math.cos(ang) * rx, -(cy + sy + Math.sin(ang * 0.3) * ry), Math.sin(ang) * 140 - 520 * (1 - kk));
       if (mood === 'qiziq' && mx > 0) goal.set(mx + Math.cos(ang) * 120, -(my + sy + Math.sin(ang) * 70), 60);
 
       var step = goal.sub(pos).multiplyScalar(Math.min(1, dt * 3));
       step.clampLength(0, dt * 650); pos.add(step);
-      if (pos.distanceTo(trail[0]) > 4) { trail.unshift(pos.clone()); if (trail.length > 600) trail.pop(); }
+      if (pos.distanceTo(trail[0]) > 4) { trail.unshift(pos.clone()); if (trail.length > 1400) trail.pop(); }
 
       var pts = [];
       for (var i2 = 0; i2 < N; i2++) {
