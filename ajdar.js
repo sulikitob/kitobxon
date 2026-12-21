@@ -5,7 +5,7 @@
   window.__ajdar = 1;
 
   var T3 = THREE, V = function (x, y, z) { return new T3.Vector3(x, y, z); };
-  var U = 17, N = 60, GAP = 0.52 * U;
+  var U = 17, N = 60, GAP = 0.52 * U;   // U: kattaligi, N: uzunligi
 
   // ---------- ikki qatlam: orqa (kartochka ortida) va old ----------
   function layer(z, planeDir) {
@@ -28,7 +28,6 @@
   }
   window.addEventListener('resize', resize); resize();
 
-  // Yorug'lik
   scene.add(new T3.HemisphereLight(0xdde8ff, 0x3a1030, 1.6));
   [[0xffffff, 2.0, 3, 5, 6], [0xff3344, 2.4, -6, 2, 2], [0xa050ff, 1.8, 6, -3, 3]].forEach(function (a) {
     var l = new T3.DirectionalLight(a[0], a[1]); l.position.set(a[2], a[3], a[4]); scene.add(l);
@@ -69,7 +68,7 @@
     g.computeVertexNormals(); return g;
   }
 
-  // ---------- qobiq (tangalar) geometriyasi ----------
+  // ---------- qobiq (tangalar) ----------
   var sv = [], bv = [];
   for (var row = 0; row < 3; row++) for (var j = 0; j < 14; j++) {
     var a = (j + (row % 2) * 0.5) / 14 * Math.PI * 2, z = 0.36 - row * 0.24;
@@ -94,7 +93,7 @@
     add(g, scaleG, i % 2 ? black : dark, null, [r, r, 1]);
     add(g, bellyG, red, null, [r, r, 1]);
     if (i && i % 2 === 0) cone(g, V(0, r, 0), V(0, 1, -0.8), r * 0.22, r, i % 4 ? horn : gold);
-    if (i === 10 || i === 34) [-1, 1].forEach(function (s) {
+    if (i === 10 || i === 34) [-1, 1].forEach(function (s) {   // panjalar
       var w = V(s * (r + 0.9), -r - 0.8, 0.3);
       tube(g, [V(s * r * 0.8, -r * 0.4, 0), V(s * (r + 0.8), -r, -0.4), w], 0.14, black);
       [-0.3, 0, 0.3].forEach(function (d) { cone(g, w, V(d, -0.5, 1), 0.08, 0.55, horn); });
@@ -123,7 +122,7 @@
     tube(w, [h(0.2, 0.05, 1.6), h(1.1, 0.35, 1.9), h(2.1, -0.1, 1), h(2.5, 0.2, -0.6), h(3.2, -0.3, -2.6)], 0.05, whisk);
   });
 
-  // ---------- emotsiyalar ----------
+  // ---------- emotsiyalar: emoji, tezlik, ko'z, og'iz, ko'z rangi ----------
   var EM = {
     xursand: ['😄', 1.5, 1, 0.15, 0xff9d00], sevgi: ['😍', 0.8, 0.35, 0.05, 0xff3d7a],
     qiziq:   ['🤔', 0.9, 1.3, 0, 0xff9d00],  jahl: ['😡', 2.4, 0.6, 0.65, 0xff0000],
@@ -144,12 +143,12 @@
   }
 
   // ---------- harakat ----------
-  var pos = V(-150, -(window.scrollY + window.innerHeight * 0.5), 0), trail = [];
+  var pos = V(-150, -(window.scrollY + H * 0.5), 0), trail = [];
   for (var t = 0; t < N * 4; t++) trail.push(V(pos.x - t * GAP / 3, pos.y, 0));
 
-  // Kartochka tanlash: faqat .card elementlari
+  // Kartochkalar: momo sahifasida .card, bosh sahifada .book va .gift-section
   function pickCard() {
-    var list = [].filter.call(document.querySelectorAll('.card'), function (el) {
+    var list = [].filter.call(document.querySelectorAll('.card,.book,.gift-section'), function (el) {
       var b = el.getBoundingClientRect();
       return b.width > 0 && b.bottom > 80 && b.top < H - 80;
     });
@@ -162,7 +161,7 @@
     if (Math.hypot(e.clientX - pos.x, e.clientY + pos.y + window.scrollY) < 70) setMood('jahl', 3);
   }, { passive: true });
 
-  // Ixtiyoriy: id="ajdar-link" bo'lgan havola bilan yoqish/o'chirish
+  // Ixtiyoriy: id="ajdar-link" havolasi bilan yoqish/o'chirish
   function show(v) {
     on = v;
     layers.forEach(function (l) { l.c.style.display = v ? '' : 'none'; });
@@ -173,7 +172,7 @@
 
   var m4 = new T3.Matrix4(), O = V(0, 0, 0), UP = V(0, 0.6, 0.8), dir = V(0, 0, 0);
 
-  function sample(d) {
+  function sample(d) {   // bosh bosib o'tgan yo'ldan d masofadagi nuqta
     for (var k = 1; k < trail.length; k++) {
       var l = trail[k - 1].distanceTo(trail[k]);
       if (d <= l) return trail[k - 1].clone().lerp(trail[k], l ? d / l : 0);
@@ -216,4 +215,27 @@
       p.y += sy + Math.sin(clock * 5 - i2 * 0.3) * U * 0.5 * (i2 / N);
       pts.push(p);
     }
-    for (var i3 = 0; i3
+    for (var i3 = 0; i3 < N; i3++) {
+      segs[i3].position.copy(pts[i3]);
+      dir.subVectors(pts[Math.max(0, i3 - 1)], pts[i3 ? i3 : 1]).normalize();
+      m4.lookAt(dir, O, UP);
+      segs[i3].quaternion.setFromRotationMatrix(m4);
+    }
+
+    var blink = clock % 3.5 < 0.12 ? 0.15 : 1;
+    eyes.forEach(function (x) { x.scale.y = 0.15 * Math.max(0.1, e[2] * blink); });
+    jaw.rotation.x = e[3] * (0.8 + Math.sin(clock * 6) * 0.2);
+    whiskers.forEach(function (w, k) { w.rotation.y = Math.sin(clock * 3 + k * 3) * 0.12; });
+
+    bub.style.transform = 'translate(' + (pts[0].x + 20) + 'px,' + (-pts[0].y - 70) + 'px)';
+    layers.forEach(function (l) { l.r.render(scene, cam); });
+  }
+  requestAnimationFrame(loop);
+
+  // sahifa yuklangach ajdar kirib keladi (bosh sahifada intro uchun 11500 qo'ying)
+  setTimeout(function () {
+    pos.y = -(window.scrollY + H * 0.5);
+    trail.forEach(function (q) { q.y = pos.y; });
+    started = true;
+  }, window.AJDAR_START_MS != null ? window.AJDAR_START_MS : 1500);
+})();
