@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>2-Bob</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#050505,#121212,#1d1d1d);color:#fff;display:flex;flex-direction:column;align-items:center;padding:20px;min-height:100vh;min-height:100dvh}
+#select-screen,#mode-screen{width:100%;max-width:700px;display:flex;flex-direction:column;align-items:center;gap:25px;padding:20px 0;position:relative;z-index:2}
+#mode-screen{display:none}
+#select-screen h1{font-size:26px;color:#00ff99;text-align:center}
+#select-screen p{color:#999;font-size:14px}
+#range-info{color:#ff9900;font-size:15px;font-weight:bold;min-height:22px;text-align:center}
+.number-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(55px,1fr));gap:10px;width:100%;max-height:60vh;overflow-y:auto;padding:10px;background:#111;border-radius:20px;box-shadow:0 0 25px rgba(0,255,150,.15)}
+.number-grid::-webkit-scrollbar{width:8px}.number-grid::-webkit-scrollbar-thumb{background:#00ff99;border-radius:10px}
+.num-btn{background:#1b1b1b;border:2px solid #00ff99;color:#00ff99;border-radius:12px;padding:12px 0;font-size:15px;font-weight:bold;cursor:pointer;transition:.25s;text-shadow:0 0 8px rgba(0,255,153,.6)}
+.num-btn:hover{background:#00ff99;color:#050505;box-shadow:0 0 20px rgba(0,255,150,.8);transform:scale(1.08)}
+.num-btn.picked{background:#ff9900;border-color:#ff9900;color:#050505;box-shadow:0 0 20px rgba(255,153,0,.8)}
+#mode-screen h1{font-size:24px;color:#00ff99;text-align:center}
+.mode-icon-top{display:flex;justify-content:center}.mode-icon-top img{width:85%;max-width:220px}
+.mode-wrapper{width:100%;background:rgba(5,5,5,.4);border-radius:20px;padding:25px}
+.mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.mode-card{background:rgba(27,27,27,.85);border-radius:20px;padding:30px 15px;text-align:center;transition:.4s;position:relative;overflow:hidden;cursor:pointer;font-weight:bold;backdrop-filter:blur(3px)}
+.mode-card::before{content:"";position:absolute;width:200%;height:200%;background:linear-gradient(45deg,transparent,#00ff99,transparent);top:-150%;left:-150%;transform:rotate(25deg);transition:.7s}
+.mode-card:hover::before{top:100%;left:100%}
+.mode-card:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 0 15px rgba(255,215,0,.2)}
+#intro-screen{position:fixed;inset:0;background:#050505;display:none;flex-direction:column;justify-content:center;align-items:center;z-index:5;transition:opacity .8s}
+#stars{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 2.5s infinite ease-in-out}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:1;transform:scale(1.6)}}
+.content-box{text-align:center;margin-bottom:50px;padding:0 20px}
+.content-box h1{color:#00ff99;font-size:32px}
+#countdown{position:absolute;bottom:50px;font-size:80px;color:#00ff99;font-weight:bold;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(.9);opacity:.5}50%{transform:scale(1);opacity:1}}
+.quran-box{margin:25px auto 0;padding:20px 30px;max-width:550px;border:4px double #ffd700;background:rgba(20,16,5,.6)}
+.quran-ayat-text{font-size:18px;line-height:1.6;color:#f0f0f0;margin-bottom:15px;display:block}
+.quran-meta{display:inline-block;width:100%;font-size:15px;font-weight:bold;color:#ffd700;letter-spacing:1px;text-transform:uppercase;border-top:1px solid rgba(255,215,0,.3);padding-top:8px}
+.quiz-box{display:none;width:100%;max-width:600px;background:#1b1b1b;padding:30px;border-radius:25px;box-shadow:0 0 35px rgba(0,255,150,.1);text-align:center;margin-top:50px;position:relative;z-index:2}
+h2{color:#00ff99;margin-bottom:20px;font-size:22px}
+.option{padding:15px;margin:10px 0;background:#2a2a2a;border:2px solid #333;border-radius:15px;cursor:pointer;transition:.3s;text-align:left}
+.option:hover{border-color:#00ff99}
+.correct{background:#00ff99!important;color:#000;font-weight:bold}.wrong{background:#ff4d4d!important}
+.btn-finish,.btn-check{width:100%;padding:15px;background:transparent;border:2px solid #00ff99;color:#00ff99;border-radius:15px;cursor:pointer;margin-top:20px;font-weight:bold;transition:.3s}
+.btn-finish:hover,.btn-check:hover{background:#00ff99;color:#000}
+.closed-input{width:100%;padding:15px;margin-top:10px;border:2px solid #333;border-radius:12px;font-size:17px;outline:none;background:#2a2a2a;color:#fff}
+.closed-input:focus{border-color:#00ff99}
+#closed-result{margin-top:15px;font-size:18px;min-height:30px}
+@media(max-width:480px){body{padding:12px}#select-screen h1{font-size:21px}#mode-screen h1{font-size:19px}.mode-card{padding:22px 10px;font-size:14px}.quiz-box{padding:20px 16px;margin-top:30px}h2{font-size:18px}.content-box h1{font-size:24px}.quran-ayat-text{font-size:15px}#countdown{font-size:60px;bottom:35px}.number-grid{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}}
+</style></head><body>
+<div id="stars"></div>
+<div id="select-screen"><h1>🌙1-qism.2-bo‘lim</h1><p>Savollar sonini belgilang</p><div id="range-info">Boshlang‘ich raqamni tanlang</div><div class="number-grid" id="numberGrid"></div></div>
+<div id="mode-screen"><div class="mode-icon-top"><img src="tasbeh.jpg" alt="rasm"></div><h1>Qaysi funksiyani xohlaysiz?</h1><div class="mode-wrapper"><div class="mode-grid">
+<div class="mode-card" onclick="chooseMode('quiz')">Quiz testlar</div><div class="mode-card" onclick="chooseMode('quiz-aralash')">Quiz aralash</div>
+<div class="mode-card" onclick="chooseMode('yopiq')">Yopiq savol-javob</div><div class="mode-card" onclick="chooseMode('yopiq-aralash')">Yopiq savol-javob aralash</div></div></div></div>
+<div id="intro-screen"><div class="content-box"><h1>🌙 1-qism.2-Bo‘lim</h1><div id="random-ayat"></div></div><div id="countdown">3</div></div>
+<div class="quiz-box" id="quiz"><h2 id="question"></h2><div id="options"></div><button class="btn-finish" onclick="finishQuiz()">Testni yakunlash</button></div>
+<script>
+const quizData=[
+ {
+  "q": "Ba’zi kunlari Attikus nechta soat taqishga odatlangan edi,",
+  "correct": "ikkita",
+  "wrongs": [
+   "bitta",
+   "uchta",
+   "to‘rtta"
+  ]
+ },
+ {
+  "q": "Keksalik va qanday balo kelmaguncha Attikus barvasta erkak edi, keyin cho‘kib qoldi.",
+  "correct": "artrit",
+  "wrongs": [
+   "revmatizm",
+   "podagra",
+   "astma"
+  ]
+ },
+ {
+  "q": "O‘tgan oy Attikus nechiga kirgandi,",
+  "correct": "yetmish ikkiga",
+  "wrongs": [
+   "oltmish ikkiga",
+   "yetmish beshga",
+   "sakson ikkiga"
+  ]
+ },
+ {
+  "q": "Jin Luizaning xayolida otasi haliyam nechi  yoshlar nari-berisida qotib qolgandek: undan yosh davrini ham eslolmaydi, undan qariganini ham tasavvuriga sig‘dirolmaydi.",
+  "correct": "ellik",
+  "wrongs": [
+   "qirq",
+   "oltmish",
+   "yetmish"
+  ]
+ },
+ {
+  "q": "U o‘tirgan kursining qarshisida musiqachilar notalarini qo‘yishga ishlatadigan Nima turadi",
+  "correct": "po‘lat pyupitr",
+  "wrongs": [
+   "yog‘och kursi",
+   "yozuv stoli",
+   "kitob javoni"
+  ]
+ },
+ {
+  "q": "U o‘tirgan kursining qarshisida musiqachilar notalarini qo‘yishga ishlatadigan po‘lat pyupitr turar, faqat nota o‘rniga “kimning g‘ayrioddiy jinoiy ishi” qo‘yilgandi.",
+  "correct": "Eljer Hissning",
+  "wrongs": [
+   "Fenimor Kuperning",
+   "Uolter Skotning",
+   "Robert Brauningning"
+  ]
+ },
+ {
+  "q": "Kim (1904 – 1996) – amerikalik diplomat, AQSh Davlat departamenti rasmiy vakili sifatida BMT tashkil etilishida ishtirok etgan.",
+  "correct": "Eljernon Hiss",
+  "wrongs": [
+   "Uolter Skot",
+   "Fenimor Kuper",
+   "Robert Brauning"
+  ]
+ },
+ {
+  "q": "1948-yilda Kimni “1930-yillarda Sovet Ittifoqi hududida josuslik qilgan”likda ayblashgan.",
+  "correct": "uni",
+  "wrongs": [
+   "Attikusni",
+   "Genrini",
+   "Henkni"
+  ]
+ },
+ {
+  "q": "Tushunolmayapman, qanday qilib shunaqa odam Hiss ishi bo‘yicha o‘z fikrlarini aytishga jazm qilgan ekan? Bu xuddi “Uyeverli” romanlar turkumini Kim yozgan deganday gap.",
+  "correct": "Fenimor Kuper",
+  "wrongs": [
+   "Uolter Skot",
+   "Robert Brauning",
+   "Mark Tven"
+  ]
+ },
+ {
+  "q": "Qanday ayollarga chidash qiyin, lekin, har qalay, Jin Luizani doim uyda ushlab o‘tirib, azobga qo‘ygandan ko‘ra shunisi yaxshiroq.",
+  "correct": "Sandraday",
+  "wrongs": [
+   "Genriday",
+   "Attikusday",
+   "Henkday"
+  ]
+ },
+ {
+  "q": "Qizi azoblansa, o‘zini qo‘yarga joy topolmaydi. Kim oilasidagi ayollarni orqama-ketin kuldon to‘ldirgan holatda emas, xotirjam ko‘rgani ma’qul.",
+  "correct": "Attikus",
+  "wrongs": [
+   "Genri",
+   "Henk",
+   "Joshua"
+  ]
+ },
+ {
+  "q": "“Uyeverli” romanlar turkumi, aslida, Kim (1771 – 1832) tomonidan 1814 – 1832-yillarda yozilgan, ammo 1827-yilgacha muallifi ochiqlanmagan.",
+  "correct": "ser Uolter Skot",
+  "wrongs": [
+   "Fenimor Kuper",
+   "Robert Brauning",
+   "Charlz Dikkens"
+  ]
+ },
+ {
+  "q": "Nima qiynamayaptimi, ammajon dedi Jin Luiza Finch Aleksandradan",
+  "correct": "Revmatizm",
+  "wrongs": [
+   "Bod",
+   "Artrit",
+   "Podagra"
+  ]
+ },
+ {
+  "q": "Nima yangiliklar? – so‘radi u. – Shu kunlarda “qaysi gazetadagi xabarlarni u yoq-bu yog‘idan o‘qish bilan qanoatlanyapman, xolos. Sizlar esa menga umuman yozmaysiz ham.",
+  "correct": "“Meykomb tribyun”dagi",
+  "wrongs": [
+   "“The Post”dagi",
+   "“The Journal”dagi",
+   "“The Times”dagi"
+  ]
+ },
+ {
+  "q": "Qaysi qarindoshimizning o‘g‘li o‘lgani haqidagi xabarga ko‘zing tushmadimi deb soradi attikus Jin Luizadan",
+  "correct": "Edgar",
+  "wrongs": [
+   "Genri",
+   "Henk",
+   "Joshua"
+  ]
+ },
+ {
+  "q": "Bir oqshom Edgarni o'g'li futbol mashg‘ulotidan tanasi lov-lov yonib qaytadi va Qaysi muzxonaga o‘zini uradi. Qo‘shimchasiga o‘nlab bananni paqqos tushirib, ortidan yarimta viskini ham ko‘taradi. Bir soatdan keyin joni uziladi.",
+  "correct": "Kappa Alfa",
+  "wrongs": [
+   "Sigma Nu",
+   "Delta Fi",
+   "Beta Teta"
+  ]
+ },
+ {
+  "q": "O‘sha Edgar qarindoshimiz haliyam siz bilan oshiq-moshiq o‘ynab yuribdimi, ammajon? – so‘radi Jin Luiza. – Aftidan, oradan Qancha vaqt o‘tib qo‘lingizni so‘ragan ko‘rinadi.",
+  "correct": "o‘n bir yil",
+  "wrongs": [
+   "besh yil",
+   "o‘n besh yil",
+   "yigirma yil"
+  ]
+ },
+ {
+  "q": "Attikus ogohlantirgan bo‘lib qoshlarini chimirdi. Qizining ichidagi shayton bosh ko‘targanini ko‘rib turardi: ana, uning ham qoshlari xuddi o‘zinikidek chimirildi, qoshlari ostidagi so‘lg‘in qovoqli ko‘zlari kattalashdi, og‘zining bir burchagi dahshatli ko‘tarildi. Bunaqa paytda uning og‘zidan nimalar chiqishi mumkinligini faqat Xudo va Kim bilardi, xolos.",
+  "correct": "Robert Brauning",
+  "wrongs": [
+   "Uilyam Shekspir",
+   "Uolter Skot",
+   "Fenimor Kuper"
+  ]
+ },
+ {
+  "q": "Siz ikkingiz esa bo‘layotgan ishlardan boxabar qilib turmasangiz. ... bu holatda faqat sizga suyana olaman, qani, bir yil davomida bo‘lgan gaplarni o‘n besh daqiqada aytib bering-chi.",
+  "correct": "Ammajon",
+  "wrongs": [
+   "Attikus",
+   "Genri",
+   "Henk"
+  ]
+ },
+ {
+  "q": "Xo‘sh, – biroz chaynalib gap boshladi ammasi, – Merriuyezerlar haqida eshitgan chiqarsan. Ana shuni qayg‘uli voqea desa bo‘ladi. – Nima bo‘ldi? –",
+  "correct": "Ajrashib ketishdi.",
+  "wrongs": [
+   "Boyib ketishdi",
+   "Ko‘chib ketishdi",
+   "Uy qurishdi"
+  ]
+ },
+ {
+  "q": "Merriuyezerlar oilasi-ya? Ular qancha yil birga yashashgandi o‘zi?",
+  "correct": "Qirq ikki",
+  "wrongs": [
+   "O‘ttiz ikki",
+   "Yigirma besh",
+   "Ellik ikki"
+  ]
+ },
+ {
+  "q": "Merriyuzerlar nima sabab ajrashishayotgandi.",
+  "correct": "Xiyonat",
+  "wrongs": [
+   "Qarzdorlik",
+   "Kasallik",
+   "Ko‘chib ketish"
+  ]
+ },
+ {
+  "q": "Har gal noroziligini bildirish uchun otasi unga yoshlikdagi laqabi bilan murojaat qilardi.Laqabi nima",
+  "correct": "Skaut",
+  "wrongs": [
+   "Luiza",
+   "Jinni",
+   "Malika"
+  ]
+ },
+ {
+  "q": "Divanga cho‘kdi-da, o‘zining nazaridan chetda qolgan to‘pchalarni topib, tufdonga joylayotgan Henkni kuzatdi. Kimni tomosha qilishdan hecham charchamasam kerak deb o‘yladi.",
+  "correct": "Uni",
+  "wrongs": [
+   "Attikusni",
+   "Genrini",
+   "Aleksandrani"
+  ]
+ },
+ {
+  "q": "Jin Luiza, bu yerda bo‘layotgan ishlarni sizning gazetalaringizda ham yoritishadimi? – deb so‘radi u qo‘qqisdan. – Siyosiy xabarlarni aytyapsizmi? Xo‘sh, Kimning beadabliklari har gal gazetalarga sarlavha bo‘ladi, bundan boshqasi yo‘q hisobi.",
+  "correct": "gubernatorimizning",
+  "wrongs": [
+   "prezidentimizning",
+   "sudyamizning",
+   "merimizning"
+  ]
+ },
+ {
+  "q": "Yo‘q, Oliy sudning turli qarorlari haqida Nyu yorkda biz haqimzda nima dir yozishadimi. – Ha, shunaqa demaysizmi. Xo‘sh, “kimlarning yozganiga ishonadigan bo‘lsak, biz odamlarni nonushta uchun qatl ettirarkanmiz,",
+  "correct": "“The Post”dagilarning",
+  "wrongs": [
+   "“The Journal”dagilarning",
+   "“The Times”dagilarning",
+   "“Meykomb tribyun”dagilarning"
+  ]
+ },
+ {
+  "q": "Oliy sudning turli qarorlari haqida Nyu yorkda biz haqimzda nima dir yozishadimj.  “...” esa bu mavzuda pinagini ham buzmadi,qaysi gazeta",
+  "correct": "“The Journal”",
+  "wrongs": [
+   "“The Post”",
+   "“The Times”",
+   "“Meykomb tribyun”"
+  ]
+ },
+ {
+  "q": "“qaysi gazeta” kelgusi avlod oldidagi burch masalasiga shu qadar yopishib olganki, o‘qisangiz, zerikib o‘lay deysiz. Avtobuschilarning ish tashlashi va Missisipi voqeasini aytmaganda, undagi xabarlarga e’tibor qilganim yo‘q.",
+  "correct": "“The Times”",
+  "wrongs": [
+   "“The Post”",
+   "“The Journal”",
+   "“Meykomb tribyun”"
+  ]
+ },
+ {
+  "q": "Attikus, davlat organlari javobgarlikka tortilmagani Qaysi hujumdan keyingi eng ahmoqona xatomiz bo‘ldi. – Ha, xuddi shunday. Gazetalarga rosa ermak bo‘lgandir-a bu? – Ular aqldan ozishgan.",
+  "correct": "Pikkett³",
+  "wrongs": [
+   "Braun",
+   "Fort Samter",
+   "Gettisberg"
+  ]
+ },
+ {
+  "q": "QTRMA-chi? – O‘tgan yili qaysidir tomi ketgan xodim menga qaysi markalarni yuborgani va ularni barcha uyga jo‘natgan konvertlarimga yopishtirganimni aytmasa, bu tashkilot haqida hech narsa bilmayman.",
+  "correct": "QTRMA",
+  "wrongs": [
+   "NAACP",
+   "FBR",
+   "BMT"
+  ]
+ },
+ {
+  "q": "Qarindoshimiz Kim ham markalarini oldimi? – Albatta oldi va menga sen bilan qilishim kerak bo‘lgan ishlar yuzasidan o‘z tavsiyalarini berdi, – dedi otasi jilmayib. – Masalan?",
+  "correct": "Edgar",
+  "wrongs": [
+   "Genri",
+   "Henk",
+   "Jek"
+  ]
+ },
+ {
+  "q": "Masalan, Nyu-Yorkka borishim va qulog‘ingdan tortishim hamda sen bilan o‘rin almashishim kerak emish. Kim nuqul sendan norozi, aytishicha, haddan ortiq mustaqil ekansan...",
+  "correct": "Edgar",
+  "wrongs": [
+   "Genri",
+   "Henk",
+   "Jek"
+  ]
+ },
+ {
+  "q": "Voy umrida hazil nimaligini bilmagan izzattalab laqqa balig‘-ey! Undan ko‘ra o‘ziga qarasin, turqi xuddi laqqaga o‘xshaydi: u yog‘idayam mo‘ylov, bu yog‘idayam mo‘ylov, og‘zini aytmaysizmi, naq baliqnikiday! O‘ylashimcha, uningiz hali mening Nyu-Yorkda yolg‘iz yashashimni ham gunoh ichida yashash deb hisoblashi turgan gap! – Shunga yaqinroq.Ta'rif kim haqida",
+  "correct": "Edgar",
+  "wrongs": [
+   "Attikus",
+   "Genri",
+   "Henk"
+  ]
+ }
+];
+const ayats=[["Robbing seni tark qilmadi va g'azab ham qilmadi.","Zuho 93:3"],["Albatta bir qiyinchilik bilan osonchilik bordir.","Sharh 94:5"],["Yaratgan Robbing nomi bilan o'qi!","Alaq 96:1"],["O'qi, Robbing karamlilar karamlisidir.","Alaq 96:3"],["Va tezda Robbing senga ato qilur va sen rozi bo'lursan.","Zuho 93:5"],["Ammo kimki ato bersa va taqvo qilsa, va yaxshiliklarni tasdiq qilsa, bas, Biz uni osonga muyassar etamiz.","Layl 92:5-7"],["Albatta hidoyatga boshlash Bizning zimmamizdadir.","Layl 92:12"],["Va albatta tezda rozi bo'ladir.","Layl 92:21"],["Seni oson yo'lga muyassar etamiz.","A'lo 87:8"],["Bas, kim xohlasa Parvardigori tomon qaytadigan yo'lni tutar.","Naba 78:39"],["Albatta Biz senga ochiq g'alaba berdik.","Fath 48:1"]];
+const $=id=>document.getElementById(id);
+let activeQuiz=[],currentQ=0,score=0,answered=0,quizMode='quiz',rangeStart=null,done=false,picked=false;
+const shuffle=a=>a.sort(()=>Math.random()-.5);
+window.onload=()=>{
+ quizData.forEach((_,i)=>{const b=document.createElement('button');b.className='num-btn';b.innerText=i+1;b.onclick=()=>pickNumber(i+1,b);$('numberGrid').appendChild(b)});
+ for(let i=0;i<100;i++){const s=document.createElement('div'),z=Math.random()*2+1+'px';s.className='star';Object.assign(s.style,{left:Math.random()*100+'%',top:Math.random()*100+'%',width:z,height:z,animationDelay:Math.random()*2.5+'s',animationDuration:1.5+Math.random()*2+'s'});$('stars').appendChild(s)}
+ const a=ayats[Math.floor(Math.random()*ayats.length)];
+ $('random-ayat').innerHTML=`<div class="quran-box"><span class="quran-ayat-text">"${a[0]}"</span><span class="quran-meta">${a[1]}</span></div>`;
+};
+function pickNumber(n,b){
+ if(picked)return;b.classList.add('picked');
+ if(rangeStart===null){rangeStart=n;$('range-info').innerText=`Boshlang‘ich: ${n}. Endi oxirgi raqamni tanlang`;return}
+ picked=true;const s=Math.min(rangeStart,n),e=Math.max(rangeStart,n);$('range-info').innerText=`Tanlandi: ${s} - ${e}`;
+ setTimeout(()=>{activeQuiz=quizData.slice(s-1,e);$('select-screen').style.display='none';$('mode-screen').style.display='flex'},400);
+}
+function chooseMode(m){
+ quizMode=m;if(m.endsWith('aralash'))activeQuiz=shuffle([...activeQuiz]);
+ $('mode-screen').style.display='none';$('intro-screen').style.display='flex';
+ let c=3;const t=setInterval(()=>{c--;if(c>0)$('countdown').innerText=c;else if(c===0)$('countdown').innerText='Boshladik!';else{clearInterval(t);$('intro-screen').style.opacity='0';setTimeout(()=>{$('intro-screen').style.display='none';$('quiz').style.display='block';loadQ()},800)}},1000);
+}
+function loadQ(){
+ const d=activeQuiz[currentQ],o=$('options');$('question').innerText=`${currentQ+1}/${activeQuiz.length}. ${d.q}`;o.innerHTML='';
+ if(quizMode.startsWith('yopiq')){
+  o.innerHTML='<input class="closed-input" id="closed-answer" placeholder="Javob yozing..."><button class="btn-check">Tekshirish</button><div id="closed-result"></div>';
+  $('closed-answer').onkeypress=e=>{if(e.key==='Enter')checkClosed(d)};o.querySelector('button').onclick=()=>checkClosed(d);$('closed-answer').focus();
+ }else shuffle([d.correct,...d.wrongs]).forEach(t=>{const b=document.createElement('div');b.className='option';b.textContent=t;b.onclick=()=>check(t,b,d.correct);o.appendChild(b)});
+}
+const norm=t=>t.toLowerCase().replace(/[‘’ʻʼ'`]/g,"'").replace(/[“”".,]/g,'').replace(/\s+/g,' ').trim();
+function next(ms){setTimeout(()=>{if(done)return;currentQ++;currentQ<activeQuiz.length?loadQ():finishQuiz()},ms)}
+function checkClosed(d){
+ const i=$('closed-answer');if(i.disabled)return;answered++;i.disabled=true;document.querySelector('.btn-check').disabled=true;
+ if(norm(i.value)===norm(d.correct)){score++;$('closed-result').innerHTML='<b style="color:#00ff99">✅ To‘g‘ri</b>'}
+ else $('closed-result').innerHTML='<b style="color:#ff4444">❌ Noto‘g‘ri.</b><br>Javob: '+d.correct;
+ next(2000);
+}
+function check(t,el,c){
+ const all=el.parentElement.querySelectorAll('.option');all.forEach(x=>x.style.pointerEvents='none');answered++;
+ if(t===c){el.classList.add('correct');score++}else{el.classList.add('wrong');all.forEach(x=>{if(x.textContent===c)x.classList.add('correct')})}
+ next(1000);
+}
+function finishQuiz(){
+ done=true;$('quiz').innerHTML=`<h2>Natijalar</h2><div style="line-height:2.2;font-size:19px">Jami savollar: <b>${activeQuiz.length} ta</b><br>To‘g‘ri javoblar: <span style="color:#00ff99">${score} ta</span><br>Xato javoblar: <span style="color:#ff4d4d">${answered-score} ta</span></div><button class="btn-finish" onclick="location.reload()">Qaytadan boshlash</button>`;
+}
+</script></body></html>
