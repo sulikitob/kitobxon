@@ -1,8 +1,8 @@
 // auth-gate.js — barcha sahifalarga bitta marta ulanadi:
 // <script type="module" src="auth-gate.js"></script>
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-         signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword,
+         signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // Firebase Console -> Project settings -> Your apps dagi configni shu yerga qo'ying
@@ -279,7 +279,7 @@ function buildModal() {
       <input id="gatePass" class="gz-input" type="password" placeholder="Parol" autocomplete="current-password">
       <div class="gz-row">
         <button id="gateLogin" class="gz-btn gz-green">Kirish</button>
-        <button id="gateSignup" class="gz-btn gz-gold">Ro'yxatdan o'tish</button>
+        <button id="gateSignup" class="gz-btn gz-gold">Obuna olish</button>
       </div>
 
       <div class="gz-or">yoki</div>
@@ -297,7 +297,8 @@ function buildModal() {
   wrap.addEventListener('click', e => { if (e.target === wrap) closeModal(); });
   document.getElementById('gateClose').onclick = closeModal;
   document.getElementById('gateLogin').onclick  = () => attempt(() => signInWithEmailAndPassword(auth, val('gateEmail'), val('gatePass')));
-  document.getElementById('gateSignup').onclick = () => attempt(() => createUserWithEmailAndPassword(auth, val('gateEmail'), val('gatePass')));
+  // Parolli hisobni faqat admin ochadi. Bu tugma tariflar oynasiga olib boradi
+  document.getElementById('gateSignup').onclick = () => { closeModal(); openPricing(pendingHref, pendingMsg); };
   document.getElementById('gateGoogle').onclick = googleRequest;
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 }
@@ -317,7 +318,7 @@ function closeModal() {
 const ERRORS = {
   'auth/invalid-credential':   "Email yoki parol noto'g'ri.",
   'auth/wrong-password':       "Email yoki parol noto'g'ri.",
-  'auth/user-not-found':       "Bunday foydalanuvchi yo'q. «Ro'yxatdan o'tish» ni bosing.",
+  'auth/user-not-found':       "Bunday foydalanuvchi yo'q. «Obuna olish» ni bosing.",
   'auth/email-already-in-use': "Bu email band. «Kirish» tugmasini bosing.",
   'auth/weak-password':        "Parol kamida 6 belgidan iborat bo'lsin.",
   'auth/invalid-email':        "Email noto'g'ri yozilgan.",
@@ -435,6 +436,7 @@ async function googleRequest() {
 }
 
 function go(href) {
+  if (typeof href === 'function') { href(); return; }   // sahifa ichidagi amal (tanlov.html)
   const w = window.open(href, '_blank');
   if (!w) location.href = href;   // brauzer yangi oynani bloklasa, shu oynada ochamiz
 }
@@ -477,3 +479,25 @@ document.addEventListener('click', async e => {
   }
   openPricing(a.href, star ? MSG_STAR : MSG_CHAPTER);
 }, true);
+
+// ---------- Boshqa sahifalar uchun (tanlov.html) ----------
+// zuhoGate.require(amal): obunachi bo'lsa amal bajariladi, bo'lmasa tariflar oynasi ochiladi
+// zuhoGate.login(amal):   to'g'ridan-to'g'ri email va parol oynasi
+window.zuhoGate = {
+  premium: false,
+  email: '',
+  async require(action, msg) {
+    await auth.authStateReady();
+    const u = auth.currentUser;
+    if (u && isApproved(u)) { action(); return; }
+    if (u) { const em = u.email; await signOut(auth); showPending(em); return; }
+    openPricing(action, msg || MSG_STAR);
+  },
+  login(action) { pendingMsg = ''; openModal(action || null, ''); },
+  logout() { return signOut(auth); }
+};
+onAuthStateChanged(auth, u => {
+  window.zuhoGate.premium = !!(u && isApproved(u));
+  window.zuhoGate.email = window.zuhoGate.premium ? (u.email || '') : '';
+  window.dispatchEvent(new Event('zuho:auth'));
+});
