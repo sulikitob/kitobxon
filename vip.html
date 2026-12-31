@@ -106,6 +106,8 @@ h2.q{white-space:pre-line;overflow-wrap:anywhere}
 .inp:disabled{opacity:1;-webkit-text-fill-color:var(--text)}
 .inp.ok{border-color:var(--green)} .inp.bad{border-color:var(--red)}
 .fb{min-height:54px;font-size:17px;margin-bottom:12px}
+.hisob{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:10px;font-size:15px;color:var(--muted)}
+.note{background:#2b2408;border:1px solid var(--gold);border-radius:12px;padding:14px;margin-top:16px;text-align:left}
 .exit{display:block;margin:18px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:4px;padding:12px}
 
 /* Natija */
@@ -2648,6 +2650,30 @@ function drawPath() {
   }));
 }
 
+// ---------- Obuna: hammaga 1 ta bepul tanlov, keyin faqat obunachilarga ----------
+const BEPUL = 'yk_tanlov_bepul';
+const bepulBor = () => !get(ls(), BEPUL);
+const obunachi = () => !!(window.zuhoGate && window.zuhoGate.premium);
+function obunaKerak(amal) {
+  if (window.zuhoGate) return window.zuhoGate.require(amal, "Bepul tanlovdan foydalandingiz. Davom etish uchun obuna kerak.");
+  if (!app.querySelector('.note'))
+    app.prepend(el('p', { cls: 'note', role: 'alert' }, "Kirish tizimi yuklanmadi. Internetni tekshirib, sahifani yangilang."));
+  window.scrollTo(0, 0);
+}
+function hisobQatori() {
+  const q = el('div', { cls: 'hisob' });
+  if (obunachi()) q.append(el('span', { cls: 'green' }, 'Obuna faol: ' + window.zuhoGate.email),
+    el('button', { cls: 'link', on: () => window.zuhoGate.logout() }, 'Hisobdan chiqish'));
+  else q.append(el('span', {}, bepulBor() ? 'Bir marta bepul, keyin obuna bilan.' : 'Bepul tanlov ishlatilgan.'),
+    window.zuhoGate ? el('button', { cls: 'link', on: () => window.zuhoGate.login() }, 'Obunachiman, kirish') : '');
+  return q;
+}
+window.addEventListener('zuho:auth', () => {
+  const q = app.querySelector('.hisob'); if (q) q.replaceWith(hisobQatori());
+  const r = $('qayta'); if (r) r.textContent = qaytaMatn();
+});
+const qaytaMatn = () => obunachi() ? 'Yangi savollar bilan qayta urinish' : 'Obuna bilan qayta urinish';
+
 // ---------- 1. Asar tanlash ----------
 let tanlangan = new Set(ASARLAR.map(a => a.id));
 function ekranTanlash() {
@@ -2678,13 +2704,20 @@ function ekranTanlash() {
   yangila();
   show(
     el('div', { cls: 'top' }, el('h1', {}, 'Yosh Kitobxon tanlovi'),
-      el('p', { cls: 'muted' }, "Asarlarni tanlang va mahalladan viloyatgacha to'rt bosqichdan o'ting.")),
+      el('p', { cls: 'muted' }, "Asarlarni tanlang va mahalladan viloyatgacha to'rt bosqichdan o'ting."), hisobQatori()),
     el('div', { cls: 'row' }, el('h2', {}, 'Qaysi asarlardan?'), all),
     el('div', { cls: 'books' }, cards),
     el('div', { cls: 'sticky' }, start)
   );
 }
 function boshla() {
+  if (!obunachi()) {
+    if (!bepulBor()) return obunaKerak(yangiTanlov);
+    put(ls(), BEPUL, 1);
+  }
+  yangiTanlov();
+}
+function yangiTanlov() {
   st = { asarlar: [...tanlangan], bosqich: 0, natija: [], ekran: 'kirish', olingan: {} };
   ekranKirish();
 }
@@ -2849,7 +2882,7 @@ function ekranNatija(yangi) {
       r.otdi
         ? (oxirgi ? el('button', { cls: 'btn', on: ekranYakun }, "Yakuniy natijalarni ko'rish")
                   : el('button', { cls: 'btn', on: () => { st.bosqich++; ekranKirish(); } }, next.nom + " bosqichiga o'tish"))
-        : [el('button', { cls: 'btn', on: ekranKirish }, 'Yangi savollar bilan qayta urinish'),
+        : [el('button', { cls: 'btn', id: 'qayta', on: () => obunachi() ? ekranKirish() : obunaKerak(ekranKirish) }, qaytaMatn()),
            el('button', { cls: 'btn ghost', on: ekranYakun }, "Tanlovni yakunlab, natijalarni ko'rish")])));
   if (r.otdi && yangi) bayram(oxirgi ? 140 : 70);
 }
@@ -2915,5 +2948,6 @@ for (let i = 0; i < 70; i++) {
   } catch (e) { ekranTanlash(); }
 })();
 </script>
+<script type="module" src="auth-gate.js"></script>
 </body>
 </html>
