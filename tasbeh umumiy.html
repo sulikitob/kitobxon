@@ -89,7 +89,25 @@
     .card-pink:hover { transform: translateY(-12px) scale(1.03); }
     .card-pink h2 { color: #ff8fd0 !important; }
     .card-pink .sparkle-star { background: #ffe3f3; box-shadow: 0 0 6px 2px #ff4fb3; }
-    .pink-row { display: flex; justify-content: center; margin-bottom: 50px; }
+    .wrapper { overflow-x: clip; }
+    .pink-row { display: flex; justify-content: center; position: relative; padding: 75px 0; margin-bottom: 20px; }
+
+    /* Moviy kapalak: karta atrofida uchadi va qo'nadi */
+    .kapalak { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; z-index: 5; pointer-events: none; opacity: 0; will-change: transform; }
+    .kapalak svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 7px rgba(110,210,255,0.8)); }
+    .kapalak .qanot { transform-origin: 0 0; transform: scaleX(var(--q, 1)); }
+    .kapalak .yulduz { animation: twinkle 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .nur { position: absolute; inset: -75px; border-radius: 50%; opacity: var(--n, 0); animation: nur-aylan 9s linear infinite;
+        background: repeating-conic-gradient(rgba(150,230,255,0.55) 0deg, transparent 9deg, transparent 21deg, rgba(255,150,215,0.4) 30deg, transparent 39deg, transparent 51deg, rgba(150,230,255,0.55) 60deg);
+        -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 68%); mask-image: radial-gradient(circle, #000 12%, transparent 68%); }
+    @keyframes nur-aylan { to { transform: rotate(360deg); } }
+    .iz { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2px; border-radius: 50%; background: #effbff; box-shadow: 0 0 9px 3px #6fd6ff; pointer-events: none; z-index: 4; animation: iz-son 1.3s ease-out forwards; }
+    .iz.p { box-shadow: 0 0 9px 3px #ff7cc8; }
+    @keyframes iz-son { from { opacity: 1; } to { opacity: 0; transform: translateY(26px) scale(0.2); } }
+    .halqa { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 2px solid #9fe8ff; pointer-events: none; z-index: 4; animation: halqa 1.1s ease-out forwards; }
+    @keyframes halqa { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(4); } }
+    @media (prefers-reduced-motion: reduce) { .nur, .kapalak .yulduz, .card-pink, .card-pink .sparkle-star { animation: none; } }
+
     .pink-row .card { width: 100%; max-width: 420px; }
     @keyframes pink-glow {
         0%, 100% { box-shadow: 0 0 16px rgba(255,79,179,0.25); }
@@ -205,19 +223,6 @@
             <a href="Tasbeh Umumiy quiz test va yopiq savol-javoblar pr.html" target="_blank" class="card card-red premium"><span class="icon">📝</span><h2>Umumiy quiz testlar</h2></a>
         </div>
 
-        <h2 class="section-title">Kategoriyalar</h2>
-        <div class="menu-grid">
-            <a href="Tasbeh shaxs ismlari.html" target="_blank" class="card card-blue premium"><span class="icon">👤</span><h2>Shaxs nomlari</h2></a>
-            <a href="Tasbeh Shaxs ta'riflari.html" target="_blank" class="card card-blue premium"><span class="icon">📝</span><h2>Shaxslar ta'rifi</h2></a>
-            <a href="Tasbeh Shaxs yoshlari.html" target="_blank" class="card card-blue premium"><span class="icon">🎂</span><h2>Shaxs yoshlari</h2></a>
-            <a href="Tasbeh Shaxslarning yashash manzillari.html" target="_blank" class="card card-blue premium"><span class="icon">🏠</span><h2>Shaxslar yashash manzillari</h2></a>
-            <a href="Tasbeh shaxslar kasblari va ishi.html" target="_blank" class="card card-blue premium"><span class="icon">💼</span><h2>Shaxslar kasblari</h2></a>
-            <a href="Tasbeh Shaxslarning mashinalari.html" target="_blank" class="card card-blue premium"><span class="icon">🚗</span><h2>Shaxslarga tegishli mashinalar</h2></a>
-            <a href="Tasbeh joy nomlari.html" target="_blank" class="card card-blue premium"><span class="icon">📍</span><h2>Joy nomlari</h2></a>
-            <a href="Tasbeh joylar ta'riflari.html" target="_blank" class="card card-blue premium"><span class="icon">🌍</span><h2>Joylar ta'rifi</h2></a>
-            <a href="Tasbeh sonlar va raqamlar.html" target="_blank" class="card card-blue premium"><span class="icon">🔢</span><h2>Sonlar va raqamlar</h2></a>
-        </div>
-
         <!-- OLTIN BO'LIM -->
         <h2 class="section-title gold-section-title">✨ Maxsus bo'lim ✨</h2>
         <div class="menu-grid">
@@ -230,6 +235,32 @@
         <!-- MA'NO-MAZMUN: eng pastda, o'rtada -->
         <div class="pink-row">
             <a href="Tasbeh mano mazmun.html" target="_blank" class="card card-pink premium"><span class="icon">💗</span><h2>Ma'no-mazmun</h2></a>
+            <div class="kapalak" id="kapalak" aria-hidden="true">
+                <div class="nur"></div>
+                <svg viewBox="-165 -165 330 330">
+                    <defs>
+                        <linearGradient id="mTepa" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#45bcff"/><stop offset=".6" stop-color="#9be6ff"/><stop offset="1" stop-color="#e2faff"/></linearGradient>
+                        <linearGradient id="mPast" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8fb4ff"/><stop offset=".6" stop-color="#bfe3ff"/><stop offset="1" stop-color="#eefbff"/></linearGradient>
+                        <g id="mPastQanot" transform="translate(0,2) scale(.84)">
+                            <path d="M3 8 C40 -2 98 14 106 56 C112 92 82 118 54 108 C24 96 8 50 3 8Z" fill="url(#mPast)" stroke="#f2fcff" stroke-width="4"/>
+                            <path d="M14 20 C42 18 74 32 78 58 C80 76 64 86 52 78 C34 66 22 44 14 20Z" fill="#fff" opacity=".35"/>
+                            <circle cx="80" cy="76" r="10" fill="#ffc4e6"/><g fill="#fff"><circle cx="58" cy="90" r="5.5"/><circle cx="92" cy="52" r="5.5"/></g>
+                        </g>
+                        <g id="mTepaQanot">
+                            <path d="M3 2 C10 -56 62 -122 118 -118 C160 -114 162 -62 138 -28 C112 6 50 16 3 2Z" fill="url(#mTepa)" stroke="#f2fcff" stroke-width="4"/>
+                            <path d="M16 -8 C26 -48 62 -88 94 -86 C116 -82 112 -50 94 -30 C72 -8 42 -2 16 -8Z" fill="#fff" opacity=".32"/>
+                            <circle cx="122" cy="-88" r="13" fill="#ffc4e6"/><circle cx="118" cy="-92" r="4" fill="#fff"/>
+                            <g fill="#fff"><circle cx="134" cy="-60" r="7"/><circle cx="121" cy="-36" r="6"/><circle cx="96" cy="-18" r="5"/><circle cx="94" cy="-103" r="5"/></g>
+                            <path class="yulduz" d="M74 -66 Q77 -53 90 -50 Q77 -47 74 -34 Q71 -47 58 -50 Q71 -53 74 -66Z" fill="#fff"/>
+                        </g>
+                    </defs>
+                    <g class="qanot"><use href="#mPastQanot"/></g><g transform="scale(-1,1)"><g class="qanot"><use href="#mPastQanot"/></g></g>
+                    <g class="qanot"><use href="#mTepaQanot"/></g><g transform="scale(-1,1)"><g class="qanot"><use href="#mTepaQanot"/></g></g>
+                    <g fill="none" stroke="#3f8fd0" stroke-width="5" stroke-linecap="round"><path d="M-4 -46 C-6 -78 -14 -102 -28 -108"/><path d="M4 -46 C6 -78 14 -102 28 -108"/></g>
+                    <circle cx="-30" cy="-109" r="7" fill="#ffc4e6"/><circle cx="30" cy="-109" r="7" fill="#ffc4e6"/>
+                    <rect x="-7" y="-36" width="14" height="92" rx="7" fill="#1f5287"/><circle cy="-40" r="14" fill="#1f5287"/>
+                </svg>
+            </div>
         </div>
     </div>
 
@@ -256,6 +287,66 @@ function addSparkles(card, count) {
 document.querySelectorAll('.card-gold, .card-pink').forEach(function (card) {
     addSparkles(card, 10);
 });
+
+// Moviy kapalak: uchib keladi, karta atrofida aylanadi, qo'nib dam oladi, yana uchadi
+(function () {
+    const fly = document.getElementById('kapalak'), row = fly.parentElement, card = row.querySelector('.card');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const TURN = Math.PI * 4 + Math.PI * 2 / 3;
+    const LEN = { kel: 1.8, aylan: 9, qon: 1.5, dam: 6, tur: 1.1 }, NEXT = { kel: 'aylan', aylan: 'qon', qon: 'dam', dam: 'tur', tur: 'aylan' };
+    let st = 'kel', t = 0, last = 0, wing = 0, tilt = 0, glow = 0, trail = 0, px = null, seen = false, run = false;
+    const ease = k => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k;
+
+    function size() {
+        const w = card.offsetWidth, h = card.offsetHeight;
+        return { rx: Math.min(w / 2 + 70, row.offsetWidth / 2 - 30), ry: h / 2 + 42, lx: w * 0.2, ly: -h / 2 - 24 };
+    }
+    function orbit(a, s) { return [Math.cos(a) * s.rx, Math.sin(a) * s.ry + Math.sin(a * 5) * 6]; }
+    function place() {
+        const s = size(), k = Math.min(1, t / LEN[st]), e = ease(k), start = orbit(Math.PI, s), land = [s.lx, s.ly];
+        if (st === 'kel') return [mix(-row.offsetWidth / 2 + 20, start[0], e), mix(-190, start[1], e) + Math.sin(k * 9) * 12 * (1 - k)];
+        if (st === 'aylan') return orbit(Math.PI + TURN * k, s);
+        if (st === 'dam') return land;
+        const from = st === 'qon' ? orbit(Math.PI + TURN, s) : land, to = st === 'qon' ? land : start;
+        return [mix(from[0], to[0], e), mix(from[1], to[1], e) - Math.sin(k * Math.PI) * (st === 'qon' ? 22 : 45)];
+    }
+    function spark(cls, x, y) {
+        const i = document.createElement('i');
+        i.className = cls;
+        i.style.left = `calc(50% + ${x}px)`;
+        i.style.top = `calc(50% + ${y}px)`;
+        row.appendChild(i);
+        i.addEventListener('animationend', () => i.remove());
+    }
+    function draw(dt) {
+        const [x, y] = place(), rest = st === 'dam';
+        const vx = px === null || !dt ? 0 : (x - px) / dt;
+        px = x;
+        tilt += ((rest ? 10 : Math.max(-32, Math.min(32, vx * 0.11))) - tilt) * Math.min(1, dt * 6);
+        glow += ((rest ? 0.28 : 1) - glow) * Math.min(1, dt * 3);
+        wing += dt * (rest ? 2.2 : 13);
+        fly.style.setProperty('--q', (1 - (rest ? 0.45 : 0.62) * (1 - Math.cos(wing)) / 2).toFixed(3));
+        fly.style.setProperty('--n', (glow * (0.75 + 0.25 * Math.sin(wing / 3))).toFixed(3));
+        fly.style.opacity = st === 'kel' ? Math.min(1, t * 2) : 1;
+        fly.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;
+        trail += dt;
+        if (!rest && trail > 0.06) { trail = 0; spark(Math.random() < 0.3 ? 'iz p' : 'iz', x + Math.random() * 24 - 12, y + Math.random() * 24 - 4); }
+    }
+    function tick(now) {
+        if (!seen) { run = false; return; }
+        const dt = Math.min(0.05, (now - last) / 1000 || 0);
+        last = now;
+        t += dt;
+        if (t >= LEN[st]) { t = 0; st = NEXT[st]; if (st === 'dam') { const s = size(); spark('halqa', s.lx, s.ly); } }
+        draw(dt);
+        requestAnimationFrame(tick);
+    }
+    if (calm) { st = 'dam'; tilt = 10; draw(0); return; }
+    new IntersectionObserver(function (es) {
+        seen = es[es.length - 1].isIntersecting;
+        if (seen && !run) { run = true; last = performance.now(); requestAnimationFrame(tick); }
+    }).observe(row);
+})();
 </script>
 
 </body>
