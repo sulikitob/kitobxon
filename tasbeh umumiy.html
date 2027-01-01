@@ -98,7 +98,9 @@
     .card-moviy .sparkle-star { background: #e3f6ff; box-shadow: 0 0 6px 2px #00aaff; }
     .moviy-title { color: #6fd0ff !important; text-shadow: 0 0 12px rgba(0,170,255,0.8); }
     @keyframes moviy-glow { 0%, 100% { box-shadow: 0 0 16px rgba(0,170,255,0.25); } 50% { box-shadow: 0 0 42px rgba(0,170,255,0.75); } }
-    .juft { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; width: 100%; max-width: 760px; }
+    .juft { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; width: 100%; }
+    @media (max-width: 1000px) { .juft { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .juft { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { .card-moviy, .card-moviy .sparkle-star { animation: none; } }
 
     .wrapper { overflow-x: clip; }
