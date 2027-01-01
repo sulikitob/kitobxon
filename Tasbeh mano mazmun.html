@@ -17,7 +17,9 @@
     /* Saytdagi fon rasmi: butun sahifa orqasida qimirlamay turadi */
     body::before { content:""; position:fixed; inset:0; z-index:-1; background:#0b0912 url('https://i.pinimg.com/originals/3a/ac/9e/3aac9eee8ff49b3c44d7800323b74333.jpg?nii=t') center / cover no-repeat; }
     body::after { content:""; position:fixed; inset:0; z-index:-1; background:rgba(8,6,16,.35); transition:background .4s; }
-    body.oqish::after { background:rgba(8,6,14,.62); }
+    /* Mazmun ichida rasm yo'q, faqat yulduzli qora fon */
+    body.oqish::before { background:radial-gradient(ellipse at 50% 0%,#161616,#0a0a0a 60%); }
+    body.oqish::after { background:none; }
     .wrapper { background:rgba(27,27,27,.86); max-width:1300px; margin:auto; min-height:100vh; box-shadow:0 0 50px rgba(0,0,0,.8); }
     .hero { padding:40px 20px 10px; display:flex; flex-direction:column; align-items:center; gap:20px; text-align:center; }
     .hero img { width:220px; height:300px; object-fit:cover; border-radius:15px; box-shadow:0 8px 24px rgba(0,0,0,.6); }
