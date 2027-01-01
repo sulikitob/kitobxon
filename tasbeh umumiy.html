@@ -82,6 +82,18 @@
     .card-gold:hover { transform: translateY(-12px) scale(1.03); box-shadow: 0 0 45px rgba(255,204,0,0.6); }
     .card-gold h2 { color: #ffcc00 !important; }
 
+    /* Pushti rangli karta: Ma'no-mazmun */
+    .card-pink { border: 1px solid #ff4fb3; animation: pink-glow 2.2s ease-in-out infinite; }
+    .card-pink::before { content: ""; position: absolute; width: 200%; height: 200%; background: linear-gradient(45deg, transparent, #ff4fb3, transparent); top: -150%; left: -150%; transform: rotate(25deg); transition: 0.7s; }
+    .card-pink:hover::before { top: 100%; left: 100%; }
+    .card-pink:hover { transform: translateY(-12px) scale(1.03); }
+    .card-pink h2 { color: #ff8fd0 !important; }
+    .card-pink .sparkle-star { background: #ffe3f3; box-shadow: 0 0 6px 2px #ff4fb3; }
+    @keyframes pink-glow {
+        0%, 100% { box-shadow: 0 0 16px rgba(255,79,179,0.25); }
+        50% { box-shadow: 0 0 42px rgba(255,79,179,0.75); }
+    }
+
     .card h2 { position: relative; z-index: 2; font-size: 20px; color: white !important; }
     .icon { position: relative; z-index: 2; font-size: 35px; margin-bottom: 5px; }
 
@@ -209,6 +221,7 @@
         <div class="menu-grid">
             <a href="quiz.html" target="_blank" class="card card-gold premium"><span class="icon">⭐</span><h2>Taqriz</h2></a>
             <a href="Tasbeh mundarija va savollar statistikasi.html" target="_blank" class="card card-gold premium"><span class="icon">📖</span><h2>Mundarija va savollar soni</h2></a>
+            <a href="Tasbeh mano mazmun.html" target="_blank" class="card card-pink premium"><span class="icon">💗</span><h2>Ma'no-mazmun</h2></a>
             <a href="Tasbeh barcha ma'lumotlar.html" target="_blank" class="card card-gold premium"><span class="icon">🏆</span><h2>Barcha ma'lumotlar</h2></a>
             <a href="quiz.html" target="_blank" class="card card-gold premium"><span class="icon">🎁</span><h2>Maxsus</h2></a>
         </div>
@@ -234,7 +247,7 @@ function addSparkles(card, count) {
     }
 }
 
-document.querySelectorAll('.card-gold').forEach(function (card) {
+document.querySelectorAll('.card-gold, .card-pink').forEach(function (card) {
     addSparkles(card, 10);
 });
 </script>
