@@ -104,14 +104,14 @@
     @media (prefers-reduced-motion: reduce) { .card-moviy, .card-moviy .sparkle-star { animation: none; } }
 
     .wrapper { overflow-x: clip; }
-    .pink-row { display: flex; justify-content: center; position: relative; padding: 75px 0; margin-bottom: 20px; }
+    .pink-row { display: flex; justify-content: center; position: relative; padding: 95px 0; margin-bottom: 20px; }
 
     /* Pushti kapalak: karta atrofida uchadi va qo'nadi */
-    .kapalak { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; z-index: 5; pointer-events: none; opacity: 0; will-change: transform; }
+    .kapalak { position: absolute; left: 50%; top: 50%; width: 136px; height: 136px; margin: -68px 0 0 -68px; z-index: 5; pointer-events: none; opacity: 0; will-change: transform; }
     .kapalak svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 7px rgba(255,90,175,0.85)); }
     .kapalak .qanot { transform-origin: 0 0; transform: scaleX(var(--q, 1)); }
     .kapalak .yulduz { animation: twinkle 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-    .nur { position: absolute; inset: -75px; border-radius: 50%; opacity: var(--n, 0); animation: nur-aylan 9s linear infinite;
+    .nur { position: absolute; inset: -100px; border-radius: 50%; opacity: var(--n, 0); animation: nur-aylan 9s linear infinite;
         background: repeating-conic-gradient(rgba(255,130,200,0.55) 0deg, transparent 9deg, transparent 21deg, rgba(255,205,230,0.4) 30deg, transparent 39deg, transparent 51deg, rgba(255,130,200,0.55) 60deg);
         -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 68%); mask-image: radial-gradient(circle, #000 12%, transparent 68%); }
     @keyframes nur-aylan { to { transform: rotate(360deg); } }
@@ -316,11 +316,12 @@ document.querySelectorAll('.card-gold, .card-pink, .card-moviy').forEach(functio
     const TURN = Math.PI * 4 + Math.PI * 2 / 3;
     const LEN = { kel: 1.8, aylan: 9, qon: 1.5, dam: 6, tur: 1.1 }, NEXT = { kel: 'aylan', aylan: 'qon', qon: 'dam', dam: 'tur', tur: 'aylan' };
     let st = 'kel', t = 0, last = 0, wing = 0, tilt = 0, glow = 0, trail = 0, px = null, seen = false, run = false;
+    let ox = 0, oy = 0, tx = 0, ty = 0, qoch = 0, dam = 0, cx = 0, cy = 0;
     const ease = k => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k;
 
     function size() {
         const w = card.offsetWidth, h = card.offsetHeight;
-        return { rx: Math.min(w / 2 + 70, row.offsetWidth / 2 - 30), ry: h / 2 + 42, lx: w * 0.2, ly: -h / 2 - 24 };
+        return { rx: Math.min(w / 2 + 70, row.offsetWidth / 2 - 50), ry: h / 2 + 46, lx: w * 0.2, ly: -h / 2 - 34 };
     }
     function orbit(a, s) { return [Math.cos(a) * s.rx, Math.sin(a) * s.ry + Math.sin(a * 5) * 6]; }
     function place() {
@@ -339,13 +340,34 @@ document.querySelectorAll('.card-gold, .card-pink, .card-moviy').forEach(functio
         row.appendChild(i);
         i.addEventListener('animationend', () => i.remove());
     }
+    // Barmoq yoki sichqoncha yaqinlashsa, undan eng uzoq joyga uchib qochadi
+    function hurkit(e) {
+        if (!seen || dam > 0) return;
+        const r = row.getBoundingClientRect(), mx = e.clientX - r.left - r.width / 2, my = e.clientY - r.top - r.height / 2;
+        if (Math.hypot(mx - cx, my - cy) > (e.type === 'pointerdown' ? 95 : 72)) return;
+        const bx = r.width / 2 - 60, by = r.height / 2 + 30, yon = Math.atan2(cy - my, cx - mx), [qx, qy] = place();
+        let eng = -1;
+        for (let i = 0; i < 12; i++) {
+            const a = yon + i * Math.PI / 6, x = Math.max(-bx, Math.min(bx, cx + Math.cos(a) * 340)), y = Math.max(-by, Math.min(by, cy + Math.sin(a) * 340));
+            const d = Math.hypot(x - mx, y - my) + Math.cos(a - yon) * 60;
+            if (d > eng) { eng = d; tx = x - qx; ty = y - qy; }
+        }
+        qoch = 1.3; dam = 0.3;
+        spark('halqa', cx, cy);
+        for (let i = 0; i < 12; i++) spark(i % 3 ? 'iz' : 'iz p', cx + Math.random() * 90 - 45, cy + Math.random() * 90 - 45);
+    }
+    addEventListener('pointermove', hurkit, { passive: true });
+    addEventListener('pointerdown', hurkit, { passive: true });
     function draw(dt) {
-        const [x, y] = place(), rest = st === 'dam';
+        const k = qoch > 0 ? Math.min(1, dt * 7) : Math.min(1, dt * 1.6);
+        ox += ((qoch > 0 ? tx : 0) - ox) * k;
+        oy += ((qoch > 0 ? ty : 0) - oy) * k;
+        const [x0, y0] = place(), x = cx = x0 + ox, y = cy = y0 + oy, rest = st === 'dam' && Math.hypot(ox, oy) < 4;
         const vx = px === null || !dt ? 0 : (x - px) / dt;
         px = x;
         tilt += ((rest ? 10 : Math.max(-32, Math.min(32, vx * 0.11))) - tilt) * Math.min(1, dt * 6);
         glow += ((rest ? 0.28 : 1) - glow) * Math.min(1, dt * 3);
-        wing += dt * (rest ? 2.2 : 13);
+        wing += dt * (rest ? 2.2 : qoch > 0 ? 26 : 13);
         fly.style.setProperty('--q', (1 - (rest ? 0.45 : 0.62) * (1 - Math.cos(wing)) / 2).toFixed(3));
         fly.style.setProperty('--n', (glow * (0.75 + 0.25 * Math.sin(wing / 3))).toFixed(3));
         fly.style.opacity = st === 'kel' ? Math.min(1, t * 2) : 1;
@@ -357,7 +379,8 @@ document.querySelectorAll('.card-gold, .card-pink, .card-moviy').forEach(functio
         if (!seen) { run = false; return; }
         const dt = Math.min(0.05, (now - last) / 1000 || 0);
         last = now;
-        t += dt;
+        dam -= dt;
+        if (qoch > 0) { qoch -= dt; if (qoch <= 0 && st === 'dam') { t = LEN.dam - 1.2; } } else t += dt;
         if (t >= LEN[st]) { t = 0; st = NEXT[st]; if (st === 'dam') { const s = size(); spark('halqa', s.lx, s.ly); } }
         draw(dt);
         requestAnimationFrame(tick);
