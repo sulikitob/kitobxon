@@ -45,7 +45,7 @@
     .star.glow { box-shadow:0 0 6px 1px rgba(255,79,179,.7); }
     @keyframes twinkle { 0%,100% { opacity:.12; transform:scale(.8); } 50% { opacity:1; transform:scale(1.5); } }
     #reader { background:radial-gradient(ellipse at 50% 0%,#24101b,#0a0a0a 60%); min-height:100vh; padding-bottom:60px; }
-    .bar { position:sticky; top:0; z-index:5; background:rgba(16,10,14,.94); border-bottom:1px solid rgba(255,79,179,.45); }
+    .bar { position:sticky; top:0; z-index:5; background:#1c0c1a; border-bottom:1px solid rgba(255,79,179,.45); }
     .bar div { max-width:820px; margin:auto; padding:10px 14px; display:flex; gap:8px; align-items:center; }
     .bar span { flex:1; text-align:center; font-weight:bold; font-size:15px; color:#ff8fd0; }
     .btn { background:#1b1b1b; border:2px solid #ff4fb3; color:#ff8fd0; border-radius:12px; min-height:44px; min-width:44px; padding:8px 14px; font-size:15px; font-weight:bold; transition:.25s; }
@@ -58,20 +58,17 @@
     .quran-box { margin:22px auto 0; padding:18px 24px; max-width:550px; border:4px double #ffd700; background:rgba(20,16,5,.6); }
     .quran-box q { display:block; font-size:17px; line-height:1.6; quotes:'"' '"'; }
     .quran-box b { display:block; margin-top:12px; padding-top:8px; border-top:1px solid rgba(255,215,0,.3); color:#ffd700; font-size:14px; }
-    .number-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:10px; margin-top:22px; padding:12px; background:#111; border-radius:20px; }
-    .num { background:#1b1b1b; border:2px solid #ff4fb3; color:#ff8fd0; border-radius:12px; min-height:46px; font-size:15px; font-weight:bold; transition:.25s; }
-    .num:hover { transform:scale(1.08); box-shadow:0 0 20px rgba(255,79,179,.8); }
-    .num.read { background:#ff4fb3; color:#14060e; }
     #search { width:100%; margin-top:22px; padding:14px 16px; font-size:17px; background:#2a2a2a; border:2px solid #ff4fb3; border-radius:14px; outline-offset:2px; }
     #found { min-height:22px; }
     .ch { text-align:center; margin:54px 0 6px; font-size:25px; color:#ff8fd0; text-shadow:0 0 12px rgba(255,79,179,.6); scroll-margin-top:80px; }
     .item { margin-top:20px; padding:20px; background:#1b1b1b; border:1px solid rgba(255,79,179,.35); border-radius:20px; scroll-margin-top:80px; }
     .item.read { border-color:#ff4fb3; }
     .item.flash { animation:glow 1s 2; }
-    .top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
-    .top b { color:#ff8fd0; font-size:17px; }
-    .mark { background:none; border:1px solid #6b4459; color:#d9c4cf; border-radius:10px; min-height:40px; padding:6px 12px; font-size:14px; }
-    .item.read .mark { background:#ff4fb3; border-color:#ff4fb3; color:#14060e; font-weight:bold; }
+    .item { position:relative; }
+    .tartib { display:inline-flex; align-items:center; justify-content:center; min-width:46px; height:46px; padding:0 10px; margin-bottom:12px; border-radius:14px; background:#2a1020; border:2px solid #ff4fb3; color:#ff8fd0; font-size:19px; text-shadow:0 0 10px rgba(255,79,179,.7); }
+    .mark { position:absolute; right:20px; top:20px; width:46px; height:46px; border-radius:50%; background:#1b1b1b; border:2px solid #ff4fb3; color:#ff8fd0; font-size:26px; line-height:1; transition:.25s; }
+    .mark:hover { box-shadow:0 0 16px rgba(255,79,179,.8); }
+    .item.read .mark { background:#ff4fb3; color:#14060e; font-weight:bold; }
     .txt { font-size:var(--fs,18px); line-height:1.7; color:#f3edf0; overflow-wrap:anywhere; }
     .txt p + p { margin-top:.55em; }
     .txt.short { max-height:330px; overflow:hidden; -webkit-mask-image:linear-gradient(#000 65%,transparent); mask-image:linear-gradient(#000 65%,transparent); }
@@ -80,12 +77,28 @@
     .nav { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:34px; }
     .nav .btn { padding:16px 10px; }
 
-    @media (max-width:1000px) { .menu-grid { grid-template-columns:repeat(2,1fr); } }
+    /* Kapalaklar: faqat qismlar sahifasida */
+    .kap { position:fixed; left:0; top:0; width:92px; height:92px; margin:-46px 0 0 -46px; z-index:6; pointer-events:none; will-change:transform; }
+    .kap.y { width:78px; height:78px; margin:-39px 0 0 -39px; }
+    .kap svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 0 7px rgba(110,210,255,.8)); }
+    .kap.y svg { filter:drop-shadow(0 0 7px rgba(90,240,150,.75)); }
+    .kap i { position:absolute; inset:14px; border-radius:50%; pointer-events:auto; cursor:pointer; touch-action:manipulation; }
+    .kap .qanot { transform-origin:0 0; transform:scaleX(var(--q,1)); }
+    .kap .yulduz { animation:twinkle 1.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+    .nur { --c:rgba(150,230,255,.5); position:absolute; inset:-50px; border-radius:50%; opacity:var(--n,0); animation:aylan 9s linear infinite; background:repeating-conic-gradient(var(--c) 0deg,transparent 9deg,transparent 21deg,rgba(255,150,215,.4) 30deg,transparent 39deg,transparent 51deg,var(--c) 60deg); -webkit-mask-image:radial-gradient(circle,#000 12%,transparent 68%); mask-image:radial-gradient(circle,#000 12%,transparent 68%); }
+    .kap.y .nur { --c:rgba(140,255,180,.5); }
+    @keyframes aylan { to { transform:rotate(360deg); } }
+    .iz { position:fixed; width:5px; height:5px; border-radius:50%; background:#fff; box-shadow:0 0 9px 3px var(--g,#6fd6ff); pointer-events:none; z-index:5; animation:iz 1.2s ease-out forwards; }
+    @keyframes iz { to { opacity:0; transform:translate(var(--x,0),var(--y,26px)) scale(.2); } }
+
+    /* Telefonda ham bir qatorga 4 ta karta sig'adi */
+    @media (max-width:1000px) { .menu-grid { gap:16px; } }
     @media (max-width:600px) {
-        .hero h1 { font-size:26px; } .hero p { font-size:16px; } .hero img { width:170px; height:232px; }
-        .section-title { font-size:23px; margin:34px 0 18px; } .container { padding:14px; }
-        .menu-grid { gap:14px; margin-bottom:24px; } .card { padding:24px 10px; border-radius:20px; } .card h2 { font-size:17px; } .card-all h2 { font-size:21px; }
-        .panel { padding:26px 14px 20px; } .panel h1 { font-size:21px; } .item { padding:16px; } .bar .btn { padding:8px 10px; } .bar span { font-size:13px; }
+        .hero { padding-top:28px; } .hero h1 { font-size:26px; } .hero p { font-size:16px; } .hero img { width:150px; height:205px; }
+        .section-title { font-size:20px; margin:26px 0 12px; } .container { padding:10px; }
+        .menu-grid { gap:8px; margin-bottom:12px; } .card { padding:20px 3px; border-radius:15px; } .card h2 { font-size:clamp(12px,3.7vw,16px); } .card-all { padding:26px 10px; } .card-all h2 { font-size:20px; } .card-all small { font-size:14px; }
+        .page { padding:16px 8px 0; } .panel { padding:24px 12px 22px; } .panel h1 { font-size:21px; } .item { padding:16px; padding-right:16px !important; } .tartib { min-width:44px; height:44px; font-size:17px; margin-bottom:8px; } .mark { right:14px; top:16px; width:44px; height:44px; } .bar .btn { padding:8px 10px; } .bar span { font-size:13px; }
+        .kap { width:66px; height:66px; margin:-33px 0 0 -33px; } .kap.y { width:56px; height:56px; margin:-28px 0 0 -28px; } .kap i { inset:6px; }
     }
     @media (prefers-reduced-motion:reduce) { *, *::before { animation:none !important; transition:none !important; } .star { opacity:.4; } }
 </style>
@@ -97,11 +110,57 @@
         <div class="hero">
             <img src="tasbeh.jpg" alt="Tasbeh daraxti soyasida kitobi muqovasi" onerror="this.remove()">
             <h1>💗 Tasbeh daraxti soyasida</h1>
-            <p>Ma'no-mazmun: 19 bo'lim, 256 ta mazmun</p>
+            <p>Ma'no-mazmun</p>
         </div>
         <div class="container" id="parts"></div>
         <div class="footer">zuho.uz ©</div>
     </div>
+    <div class="kap m" aria-hidden="true"><div class="nur"></div><svg viewBox="-165 -165 330 330">
+                    <defs>
+                        <linearGradient id="mTepa" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#45bcff"/><stop offset=".6" stop-color="#9be6ff"/><stop offset="1" stop-color="#e2faff"/></linearGradient>
+                        <linearGradient id="mPast" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8fb4ff"/><stop offset=".6" stop-color="#bfe3ff"/><stop offset="1" stop-color="#eefbff"/></linearGradient>
+                        <g id="mPastQanot" transform="translate(0,2) scale(.84)">
+                            <path d="M3 8 C40 -2 98 14 106 56 C112 92 82 118 54 108 C24 96 8 50 3 8Z" fill="url(#mPast)" stroke="#f2fcff" stroke-width="4"/>
+                            <path d="M14 20 C42 18 74 32 78 58 C80 76 64 86 52 78 C34 66 22 44 14 20Z" fill="#fff" opacity=".35"/>
+                            <circle cx="80" cy="76" r="10" fill="#ffc4e6"/><g fill="#fff"><circle cx="58" cy="90" r="5.5"/><circle cx="92" cy="52" r="5.5"/></g>
+                        </g>
+                        <g id="mTepaQanot">
+                            <path d="M3 2 C10 -56 62 -122 118 -118 C160 -114 162 -62 138 -28 C112 6 50 16 3 2Z" fill="url(#mTepa)" stroke="#f2fcff" stroke-width="4"/>
+                            <path d="M16 -8 C26 -48 62 -88 94 -86 C116 -82 112 -50 94 -30 C72 -8 42 -2 16 -8Z" fill="#fff" opacity=".32"/>
+                            <circle cx="122" cy="-88" r="13" fill="#ffc4e6"/><circle cx="118" cy="-92" r="4" fill="#fff"/>
+                            <g fill="#fff"><circle cx="134" cy="-60" r="7"/><circle cx="121" cy="-36" r="6"/><circle cx="96" cy="-18" r="5"/><circle cx="94" cy="-103" r="5"/></g>
+                            <path class="yulduz" d="M74 -66 Q77 -53 90 -50 Q77 -47 74 -34 Q71 -47 58 -50 Q71 -53 74 -66Z" fill="#fff"/>
+                        </g>
+                    </defs>
+                    <g class="qanot"><use href="#mPastQanot"/></g><g transform="scale(-1,1)"><g class="qanot"><use href="#mPastQanot"/></g></g>
+                    <g class="qanot"><use href="#mTepaQanot"/></g><g transform="scale(-1,1)"><g class="qanot"><use href="#mTepaQanot"/></g></g>
+                    <g fill="none" stroke="#3f8fd0" stroke-width="5" stroke-linecap="round"><path d="M-4 -46 C-6 -78 -14 -102 -28 -108"/><path d="M4 -46 C6 -78 14 -102 28 -108"/></g>
+                    <circle cx="-30" cy="-109" r="7" fill="#ffc4e6"/><circle cx="30" cy="-109" r="7" fill="#ffc4e6"/>
+                    <rect x="-7" y="-36" width="14" height="92" rx="7" fill="#1f5287"/><circle cy="-40" r="14" fill="#1f5287"/>
+                </svg><i></i></div>
+    <div class="kap y" aria-hidden="true"><div class="nur"></div><svg viewBox="-165 -165 330 330">
+                    <defs>
+                        <linearGradient id="yTepa" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fd07f"/><stop offset=".6" stop-color="#8ff0b8"/><stop offset="1" stop-color="#e9fff0"/></linearGradient>
+                        <linearGradient id="yPast" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8fdc6a"/><stop offset=".6" stop-color="#c6f5a8"/><stop offset="1" stop-color="#f6ffe9"/></linearGradient>
+                        <g id="yPastQanot" transform="translate(0,2) scale(.84)">
+                            <path d="M3 8 C40 -2 98 14 106 56 C112 92 82 118 54 108 C24 96 8 50 3 8Z" fill="url(#yPast)" stroke="#f4fff6" stroke-width="4"/>
+                            <path d="M14 20 C42 18 74 32 78 58 C80 76 64 86 52 78 C34 66 22 44 14 20Z" fill="#fff" opacity=".35"/>
+                            <circle cx="80" cy="76" r="10" fill="#fff3a6"/><g fill="#fff"><circle cx="58" cy="90" r="5.5"/><circle cx="92" cy="52" r="5.5"/></g>
+                        </g>
+                        <g id="yTepaQanot">
+                            <path d="M3 2 C10 -56 62 -122 118 -118 C160 -114 162 -62 138 -28 C112 6 50 16 3 2Z" fill="url(#yTepa)" stroke="#f4fff6" stroke-width="4"/>
+                            <path d="M16 -8 C26 -48 62 -88 94 -86 C116 -82 112 -50 94 -30 C72 -8 42 -2 16 -8Z" fill="#fff" opacity=".32"/>
+                            <circle cx="122" cy="-88" r="13" fill="#fff3a6"/><circle cx="118" cy="-92" r="4" fill="#fff"/>
+                            <g fill="#fff"><circle cx="134" cy="-60" r="7"/><circle cx="121" cy="-36" r="6"/><circle cx="96" cy="-18" r="5"/><circle cx="94" cy="-103" r="5"/></g>
+                            <path class="yulduz" d="M74 -66 Q77 -53 90 -50 Q77 -47 74 -34 Q71 -47 58 -50 Q71 -53 74 -66Z" fill="#fff"/>
+                        </g>
+                    </defs>
+                    <g class="qanot"><use href="#yPastQanot"/></g><g transform="scale(-1,1)"><g class="qanot"><use href="#yPastQanot"/></g></g>
+                    <g class="qanot"><use href="#yTepaQanot"/></g><g transform="scale(-1,1)"><g class="qanot"><use href="#yTepaQanot"/></g></g>
+                    <g fill="none" stroke="#37a86a" stroke-width="5" stroke-linecap="round"><path d="M-4 -46 C-6 -78 -14 -102 -28 -108"/><path d="M4 -46 C6 -78 14 -102 28 -108"/></g>
+                    <circle cx="-30" cy="-109" r="7" fill="#fff3a6"/><circle cx="30" cy="-109" r="7" fill="#fff3a6"/>
+                    <rect x="-7" y="-36" width="14" height="92" rx="7" fill="#17603c"/><circle cy="-40" r="14" fill="#17603c"/>
+                </svg><i></i></div>
 </div>
 
 <div id="reader" hidden>
@@ -171,9 +230,7 @@ function buildMenu() {
         DATA.filter(d => d.q === q).forEach(d => {
             const c = el('button', 'card'), h = el('h2');
             h.append(RIM[d.q] + '-Qism', el('br'), RIM[d.b] + '-' + bob(d));
-            c.append(h, el('small', '', d.i.length + ' ta mazmun'));
-            const r = readCount(d);
-            if (r) c.appendChild(el('small', 'done', r === d.i.length ? "✅ Hammasi o'qildi" : `${r}/${d.i.length} o'qildi`));
+            c.appendChild(h);
             c.onclick = () => { location.hash = 'bolim-' + d.n; };
             grid.appendChild(c);
         });
@@ -190,20 +247,17 @@ function buildMenu() {
 
 function makeItem(d, k) {
     const [ps, note] = d.i[k], id = d.n + '.' + (k + 1);
-    const a = el('article', 'item'), top = el('div', 'top'), mark = el('button', 'mark'), txt = el('div', 'txt');
+    const a = el('article', 'item'), mark = el('button', 'mark', '+'), txt = el('div', 'txt');
     a.id = 'm-' + d.n + '-' + (k + 1);
     const paint = () => {
         const on = !!st.read[id];
         a.classList.toggle('read', on);
-        mark.textContent = on ? "✓ O'qildi" : "O'qildi deb belgilash";
+        mark.setAttribute('aria-label', (k + 1) + "-mazmun: o'qildi");
         mark.setAttribute('aria-pressed', on);
-        const n = document.querySelector(`.num[data-k="${id}"]`);
-        if (n) n.classList.toggle('read', on);
     };
     mark.onclick = () => { if (st.read[id]) delete st.read[id]; else st.read[id] = 1; save(); paint(); };
-    top.append(el('b', '', (k + 1) + '-mazmun'), mark);
     ps.forEach(p => txt.appendChild(el('p', '', p)));
-    a.append(top, txt);
+    a.append(el('b', 'tartib', k + 1), mark, txt);
     if (ps.join('').length > 1400) {
         txt.classList.add('short');
         const more = el('button', 'btn more', "To'liq ochish ▼");
@@ -225,24 +279,10 @@ function head(icon, title, sub) {
     p.append(el('div', 'badge', icon), el('h1', '', title), el('p', '', sub), q);
     return p;
 }
-function jump(e) {
-    e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-    e.classList.add('flash');
-    setTimeout(() => e.classList.remove('flash'), 2000);
-}
-
 function openChapter(d) {
-    const page = $('page'), p = head('💗', '🌙 ' + nomi(d), `${d.i.length} ta mazmun. Raqamni bossangiz, o'sha mazmunga o'tadi.`), g = el('div', 'number-grid');
+    const page = $('page');
     $('where').textContent = nomi(d);
-    d.i.forEach((_, k) => {
-        const b = el('button', 'num', k + 1);
-        b.dataset.k = d.n + '.' + (k + 1);
-        b.setAttribute('aria-label', (k + 1) + '-mazmunga o‘tish');
-        b.onclick = () => jump($('m-' + d.n + '-' + (k + 1)));
-        g.appendChild(b);
-    });
-    p.appendChild(g);
-    page.appendChild(p);
+    page.appendChild(head('💗', '🌙 ' + nomi(d), "Ma'no-mazmun"));
     d.i.forEach((_, k) => page.appendChild(makeItem(d, k)));
     const nav = el('div', 'nav'), at = DATA.indexOf(d), prev = DATA[at - 1], next = DATA[at + 1];
     const b1 = el('button', 'btn', prev ? '◀ ' + nomi(prev) : '☰ Menyu'), b2 = el('button', 'btn', next ? nomi(next) + ' ▶' : '💗 Umumiy ▶');
@@ -255,20 +295,17 @@ function openChapter(d) {
 // Turli apostrof va x/h farqi qidiruvga xalaqit bermasin
 const norm = s => s.toLowerCase().replace(/[‘’ʻʼ'`]/g, '').replace(/x/g, 'h');
 function openAll() {
-    const page = $('page'), p = head('🏆', "Umumiy ma'no-mazmun", "19 bo'lim, 256 ta mazmun"), g = el('div', 'number-grid'), inp = el('input'), found = el('p');
+    const page = $('page'), p = head('🏆', "Umumiy ma'no-mazmun", "Barcha qism va boblar"), inp = el('input'), found = el('p');
     $('where').textContent = "Umumiy";
     inp.id = 'search'; inp.type = 'search'; inp.placeholder = 'So‘z yoki ism qidiring...'; inp.setAttribute('aria-label', 'Mazmunlardan qidirish');
     found.id = 'found'; found.setAttribute('role', 'status');
     page.appendChild(p);
     const groups = DATA.map(d => {
-        const h = el('h2', 'ch', nomi(d)), b = el('button', 'num', d.n);
-        b.title = nomi(d); b.setAttribute('aria-label', nomi(d));
-        b.onclick = () => h.scrollIntoView();
-        g.appendChild(b);
+        const h = el('h2', 'ch', nomi(d));
         page.appendChild(h);
         return { h, list: d.i.map((x, k) => { const e = makeItem(d, k); page.appendChild(e); return { e, t: norm(x[0].join(' ') + ' ' + (x[1] || '')) }; }) };
     });
-    p.append(g, inp, found);
+    p.append(inp, found);
     let wait;
     inp.oninput = () => { clearTimeout(wait); wait = setTimeout(() => {
         const q = norm(inp.value.trim()); let n = 0;
@@ -282,6 +319,7 @@ function route() {
     $('page').textContent = '';
     $('menu').hidden = !!(d || all);
     $('reader').hidden = !(d || all);
+    wake();
     if (d) openChapter(d); else if (all) openAll(); else buildMenu();
     window.scrollTo(0, 0);
 }
@@ -290,6 +328,79 @@ $('home').onclick = () => { location.hash = 'menyu'; };
 $('minus').onclick = () => font(-1);
 $('plus').onclick = () => font(1);
 font(0);
+
+// Moviy va yashil kapalak: birga uchadi, chetga qo'nadi, tegilsa qochadi. Mazmun o'qilayotganda ko'rinmaydi
+let wake = () => {};
+{
+    const R = Math.random, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, menu = $('menu');
+    const make = (sel, colors, lag) => ({ e: document.querySelector(sel), colors, x: -60 - lag, y: innerHeight * .4 + lag, tx: 0, ty: 0, vx: 0, vy: 0, rest: false, fast: 0, wing: lag, tilt: 0, glow: 1, tr: 0 });
+    const m = make('.kap.m', ['#6fd6ff', '#ff7cc8'], 0), y = make('.kap.y', ['#63f09a', '#fff08a'], 50);
+    let left = 3, nap = 0, last = 0, on = false;
+    const spark = (b, far) => {
+        const s = el('span', 'iz');
+        s.style.setProperty('--g', b.colors[R() < .7 ? 0 : 1]);
+        s.style.left = b.x + R() * 20 - 10 + 'px'; s.style.top = b.y + R() * 20 - 5 + 'px';
+        if (far) { const a = R() * 6.28; s.style.setProperty('--x', Math.cos(a) * 80 + 'px'); s.style.setProperty('--y', Math.sin(a) * 80 + 'px'); }
+        menu.appendChild(s);
+        s.addEventListener('animationend', () => s.remove());
+    };
+    const aim = () => {
+        const w = m.e.offsetWidth * .5;
+        m.tx = left <= 0 ? (R() < .5 ? w : innerWidth - w) : w + R() * (innerWidth - 2 * w);
+        m.ty = 60 + R() * (innerHeight - 130);
+    };
+    // Yashil kapalak moviyning yonida uchadi
+    const pair = () => { const s = y.e.offsetWidth; y.tx = m.tx + (m.tx > innerWidth / 2 ? -1 : 1) * s * 1.05; y.ty = m.ty + s * .45; };
+    const go = n => { left = n; nap = 0; m.rest = y.rest = false; aim(); };
+    const draw = b => {
+        b.e.style.setProperty('--q', (1 - (b.rest ? .42 : .62) * (1 - Math.cos(b.wing)) / 2).toFixed(3));
+        b.e.style.setProperty('--n', (b.glow * (.75 + .25 * Math.sin(b.wing / 3))).toFixed(3));
+        b.e.style.transform = `translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px) rotate(${b.tilt.toFixed(1)}deg)`;
+    };
+    const move = (b, dt, now, k0) => {
+        b.fast = Math.max(0, b.fast - dt);
+        const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy) || 1;
+        if (!b.rest) {
+            const sp = Math.min(b.fast ? 720 : 170, d * 3 + 20), k = Math.min(1, dt * (b.fast ? 7 : 2.6));
+            b.vx += (dx / d * sp - b.vx) * k; b.vy += (dy / d * sp + Math.sin(now / 260 + k0) * 38 - b.vy) * k;
+            b.x += b.vx * dt; b.y += b.vy * dt;
+            b.tr += dt;
+            if (b.tr > .09) { b.tr = 0; spark(b); }
+        } else b.vx = b.vy = 0;
+        b.x = Math.max(-120, Math.min(innerWidth - 10, b.x)); b.y = Math.max(40, Math.min(innerHeight - 20, b.y));
+        b.tilt += (Math.max(-38, Math.min(38, b.vx * .16)) - b.tilt) * Math.min(1, dt * 6);
+        b.glow += ((b.rest ? .15 : .9) - b.glow) * Math.min(1, dt * 3);
+        b.wing += dt * (b.rest ? 2.2 : b.fast ? 22 : 13);
+        draw(b);
+        return d;
+    };
+    const tick = now => {
+        if (menu.hidden) { on = false; return; }
+        const dt = Math.min(.05, (now - last) / 1000 || 0);
+        last = now;
+        if (!y.fast) pair();
+        const d = move(m, dt, now, 0), e = move(y, dt, now, 2);
+        if (m.rest) { nap -= dt; if (nap <= 0) go(2 + Math.floor(R() * 3)); }
+        else if (d < 26) { if (left-- > 0) aim(); else { m.rest = true; nap = 6 + R() * 4; } }
+        if (m.rest && !y.fast && e < 22) y.rest = true;
+        requestAnimationFrame(tick);
+    };
+    [m, y].forEach(b => b.e.querySelector('i').addEventListener('pointerdown', ev => {
+        ev.preventDefault();
+        if (calm) return;
+        for (let k = 0; k < 14; k++) spark(b, true);
+        go(2);
+        b.fast = 1.3;
+        b.tx = b.x < innerWidth / 2 ? innerWidth - 50 : 50;
+        b.ty = b.y < innerHeight / 2 ? innerHeight - 90 : 90;
+    }));
+    wake = () => {
+        if (menu.hidden || on) return;
+        if (calm) { m.x = innerWidth - 45; m.y = innerHeight - 60; y.x = m.x - 80; y.y = m.y + 15; m.glow = y.glow = 0; draw(m); draw(y); return; }
+        on = true; last = performance.now(); requestAnimationFrame(tick);
+    };
+    go(3);
+}
 for (let i = 0; i < 90; i++) {
     const s = el('div', i % 3 ? 'star' : 'star glow'), z = (Math.random() * 2 + 1).toFixed(1) + 'px';
     s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${z};height:${z};animation-delay:${Math.random() * 2.5}s;animation-duration:${1.5 + Math.random() * 2}s`;
